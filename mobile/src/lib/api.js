@@ -2,6 +2,8 @@ import { DeviceEventEmitter } from 'react-native';
 import { API_BASE_URL } from './config';
 import { getAccessToken, getRefreshToken, refreshSession } from './session';
 
+const REQUEST_TIMEOUT_MS = 30_000;
+
 export class ApiError extends Error {
   constructor(message, status = 0, data = null) {
     super(message);
@@ -33,18 +35,31 @@ async function request(path, options = {}) {
     if (token) finalHeaders.Authorization = `Bearer ${token}`;
   }
 
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   let response;
+  let data;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       method,
       headers: finalHeaders,
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal: controller.signal,
     });
+    data = await parseBody(response);
   } catch {
+    if (controller.signal.aborted) {
+      throw new ApiError(
+        'The Kosowe server did not respond within 30 seconds. Check that your phone can reach the API and try again.',
+        0
+      );
+    }
     throw new ApiError(
       'Cannot reach the Kosowe server. Check your internet connection and that the API is running.',
       0
     );
+  } finally {
+    clearTimeout(timeout);
   }
 
   if (response.status === 401 && auth && retry && getRefreshToken()) {
@@ -56,7 +71,6 @@ async function request(path, options = {}) {
     return request(path, { ...options, retry: false });
   }
 
-  const data = await parseBody(response);
   if (!response.ok) {
     if (response.status === 402 && data?.code === 'SUBSCRIPTION_REQUIRED') {
       DeviceEventEmitter.emit('kosowe:subscription-required', data);

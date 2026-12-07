@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from './UI';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { requestGoogleLoginCode } from '../lib/googleAuth';
+import { fonts } from '../theme';
 
 export function GoogleAuthButton({
   mode = 'signin',
@@ -16,10 +18,9 @@ export function GoogleAuthButton({
   const { colors } = useTheme();
   const [loading, setLoading] = useState(false);
 
-  // The mobile OAuth hand-off needs a public HTTPS callback. Keep the button
-  // hidden until the API is reachable through HTTPS rather than failing on tap.
+  // The API callback must be public HTTPS for Google to complete the mobile hand-off.
   const callbackReady = String(google?.redirectUri || '').startsWith('https://');
-  if (!google?.enabled || !callbackReady) return null;
+  if (!google?.enabled) return null;
 
   async function press() {
     setLoading(true);
@@ -38,15 +39,33 @@ export function GoogleAuthButton({
   }
 
   return (
-    <Button
-      variant="secondary"
-      size="lg"
-      loading={loading}
-      disabled={disabled}
-      onPress={press}
-      icon={<Ionicons name="logo-google" size={18} color={colors.text} />}
-    >
-      {mode === 'signup' ? 'Sign up with Google' : 'Continue with Google'}
-    </Button>
+    <View>
+      <Button
+        variant="secondary"
+        size="lg"
+        loading={loading}
+        disabled={disabled || !callbackReady}
+        onPress={press}
+        icon={<Ionicons name="logo-google" size={18} color={colors.text} />}
+      >
+        {mode === 'signup' ? 'Sign up with Google' : 'Continue with Google'}
+      </Button>
+      {!callbackReady ? (
+        <Text style={[styles.setupHint, { color: colors.muted }]}>
+          Google sign-in needs a public HTTPS API callback. Configure API_PUBLIC_URL or
+          GOOGLE_REDIRECT_URI on the server, then register that callback URL with Google.
+        </Text>
+      ) : null}
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  setupHint: {
+    marginTop: 8,
+    fontFamily: fonts.regular,
+    fontSize: 10,
+    lineHeight: 15,
+    textAlign: 'center',
+  },
+});

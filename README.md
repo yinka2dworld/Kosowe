@@ -103,7 +103,7 @@ Google OAuth for the basic `openid email profile` scopes has no Google usage fee
 4. Add authorized redirect URIs:
    - `http://localhost:5000/api/auth/google/callback` for local web development.
    - `https://<your-api-domain>/api/auth/google/callback` for production and mobile OAuth.
-5. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` only in the API environment. Set `API_PUBLIC_URL` to the exact API origin (no `/api` suffix) used in the callback. For mobile development on a device or emulator, expose the local API through an HTTPS tunnel, set `API_PUBLIC_URL` to that tunnel origin, and register `https://<tunnel-host>/api/auth/google/callback` as an authorized redirect URI. The mobile app reports a setup error instead of starting OAuth when the callback is not HTTPS. Google cannot reach a phone's or computer's private LAN address.
+5. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` only in the API environment. Set `API_PUBLIC_URL` to the exact API origin (no `/api` suffix) used in the callback. For mobile development on a device or emulator, expose the local API through an HTTPS tunnel, set `API_PUBLIC_URL` to that tunnel origin, and register `https://<tunnel-host>/api/auth/google/callback` as an authorized redirect URI. The mobile app shows the Google button disabled with setup guidance until the callback is HTTPS. Google cannot reach a phone's or computer's private LAN address.
 6. Restart/redeploy the API, then open the web or mobile sign-in/sign-up screen. The API's `/api/auth/config` response should report `google.enabled: true`. If using OAuth consent-screen Testing mode, sign in with an account listed as a test user.
 
 The web app uses Google Identity Services. The mobile app opens Google in the system browser and returns through the `kosowe://auth` deep link (or an `exp://` link in Expo Go); each mobile attempt is bound to a random app-side state value so an unsolicited deep link cannot be exchanged for a session. The API verifies the Google response, creates a school when the user is new, and then issues the same short-lived access token and rotating refresh token pair as password auth.
@@ -149,7 +149,8 @@ Scan the QR code with Expo Go (SDK 58) or run an emulator build. During developm
 URL is inferred from the Expo dev server host so a phone on the same Wi-Fi can reach your
 computer. To override it, set `EXPO_PUBLIC_API_URL`, for example
 `https://api.kosowe.ng/api`. Production builds require this variable to be a valid HTTPS
-API URL ending in `/api`.
+API URL ending in `/api`. In development, a `localhost` API override is redirected to the
+Expo host so physical phones reach the computer running the API.
 
 The mobile app supports the same staff roles as the web app: admins manage the whole school, teachers manage assigned attendance and results, and administrative staff handle fees and announcements.
 
