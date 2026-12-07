@@ -137,6 +137,7 @@ router.get('/results/sheet', requireAuth, staff, subscriptionGuard, results.getR
 router.post('/results/save', requireAuth, staff, subscriptionGuard, results.saveResults);
 router.post('/results/publish', requireAuth, admin, subscriptionGuard, results.publishResults);
 router.post('/results/unpublish', requireAuth, admin, subscriptionGuard, results.unpublishResults);
+router.get('/results/class-report', requireAuth, staff, subscriptionGuard, results.getClassReport);
 router.get('/results/report/:studentId', requireAuth, staff, subscriptionGuard, results.getReport);
 router.get('/results/terms', requireAuth, staff, subscriptionGuard, results.getTermsForResults);
 

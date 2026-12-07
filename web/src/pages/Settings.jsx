@@ -488,7 +488,7 @@ function AcademicSettingsForm() {
 function SecurityForm() {
   const { logout } = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ currentPassword: '', newPassword: '', confirm: '' });
+  const [form, setForm] = useState({ currentPassword: '', newPassword: '' });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
@@ -501,10 +501,6 @@ function SecurityForm() {
     event.preventDefault();
     setError('');
     setFieldErrors({});
-    if (form.newPassword !== form.confirm) {
-      setError('The new passwords do not match.');
-      return;
-    }
     setSaving(true);
     try {
       const { data } = await api.patch('/auth/password', {
@@ -559,17 +555,6 @@ function SecurityForm() {
           autoComplete="new-password"
           value={form.newPassword}
           onChange={update('newPassword')}
-        />
-      </Field>
-      <Field label="Confirm new password" htmlFor="confirmPassword" required>
-        <Input
-          id="confirmPassword"
-          type="password"
-          required
-          minLength={8}
-          autoComplete="new-password"
-          value={form.confirm}
-          onChange={update('confirm')}
         />
       </Field>
       <Button type="submit" loading={saving}>

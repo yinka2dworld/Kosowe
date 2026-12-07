@@ -5,11 +5,13 @@ import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
 import { io } from 'socket.io-client';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { API_BASE_URL } from '../lib/config';
 import { getAccessToken } from '../lib/session';
 
 export default function AnnouncementRealtime() {
   const { user, school } = useAuth();
+  const { show } = useToast();
   const queryClient = useQueryClient();
   const navigation = useNavigation();
 
@@ -29,7 +31,12 @@ export default function AnnouncementRealtime() {
       queryClient.invalidateQueries({ queryKey: ['overview'] });
     };
     socket.on('announcement:changed', invalidateAnnouncementQueries);
-    socket.on('announcement:notification', invalidateAnnouncementQueries);
+    socket.on('announcement:notification', (announcement) => {
+      invalidateAnnouncementQueries();
+      if (String(announcement.authorId) !== String(user.id)) {
+        show(`New announcement: ${announcement.title}`, 'info');
+      }
+    });
 
     const appStateSubscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') socket.connect();
@@ -66,7 +73,7 @@ export default function AnnouncementRealtime() {
       responseSubscription.remove();
       socket.disconnect();
     };
-  }, [navigation, queryClient, school?.id, user?.id]);
+  }, [navigation, queryClient, school?.id, show, user?.id]);
 
   return null;
 }

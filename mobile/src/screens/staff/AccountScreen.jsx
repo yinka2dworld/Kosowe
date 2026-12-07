@@ -46,7 +46,6 @@ function PasswordSheet({ visible, onClose }) {
   const [form, setForm] = useState({
     currentPassword: '',
     newPassword: '',
-    confirm: '',
   });
   const [error, setError] = useState('');
 
@@ -64,10 +63,6 @@ function PasswordSheet({ visible, onClose }) {
       setError('The new password must be at least 8 characters.');
       return;
     }
-    if (form.newPassword !== form.confirm) {
-      setError('The new passwords do not match.');
-      return;
-    }
     const result = await run(
       () =>
         api.patch('/auth/password', {
@@ -77,7 +72,7 @@ function PasswordSheet({ visible, onClose }) {
       { success: 'Password changed.' }
     );
     if (result) {
-      setForm({ currentPassword: '', newPassword: '', confirm: '' });
+      setForm({ currentPassword: '', newPassword: '' });
       onClose();
     }
   }
@@ -117,14 +112,6 @@ function PasswordSheet({ visible, onClose }) {
         onChangeText={update('newPassword')}
         secureTextEntry
         autoCapitalize="none"
-      />
-      <Input
-        label="Confirm new password *"
-        value={form.confirm}
-        onChangeText={update('confirm')}
-        secureTextEntry
-        autoCapitalize="none"
-        style={{ marginBottom: 4 }}
       />
     </Sheet>
   );

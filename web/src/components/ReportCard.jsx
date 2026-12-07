@@ -17,13 +17,13 @@ const gradeTone = {
   F9: 'text-rose-700',
 };
 
-function ReportBody({ report }) {
+function ReportBody({ report, printArea = true }) {
   const { school } = useAuth();
   const summary = report.summary;
   const attendance = summary.attendance || {};
 
   return (
-    <div className="print-area">
+    <div className={printArea ? 'print-area' : undefined}>
       <div className="border-b-2 border-brand-800 pb-4 text-center">
         <div className="flex items-center justify-center gap-2.5">
           <span className="grid h-11 w-11 place-items-center rounded-full bg-brand-800 text-white">
@@ -199,6 +199,58 @@ export function ReportCardModal({ open, onClose, studentId, termId, studentName 
         <ErrorPanel message={getErrorMessage(error)} onRetry={refetch} />
       ) : data ? (
         <ReportBody report={data} />
+      ) : null}
+    </Modal>
+  );
+}
+
+export function ClassReportModal({ open, onClose, classId, termId, className }) {
+  const { data, isLoading, isError, error, refetch } = useQuery({
+    queryKey: ['class-report', classId, termId],
+    queryFn: () =>
+      api
+        .get('/results/class-report', { params: { classId, termId: termId || undefined } })
+        .then((response) => response.data),
+    enabled: open && Boolean(classId),
+  });
+
+  function handlePrint() {
+    window.print();
+  }
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={`Class reports${className ? ` — ${className}` : ''}`}
+      description="One report card per student. Teachers can print once every subject result is published."
+      size="xl"
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            Close
+          </Button>
+          <Button onClick={handlePrint} disabled={!data?.reports?.length}>
+            <Printer className="h-4 w-4" /> Print / Save class PDF
+          </Button>
+        </>
+      }
+    >
+      {isLoading ? (
+        <div className="flex flex-col items-center justify-center py-16">
+          <Spinner className="h-7 w-7" />
+          <p className="mt-3 text-sm text-slate-500">Preparing class reports…</p>
+        </div>
+      ) : isError ? (
+        <ErrorPanel message={getErrorMessage(error)} onRetry={refetch} />
+      ) : data?.reports?.length ? (
+        <div className="class-report-print space-y-8">
+          {data.reports.map((report) => (
+            <div key={report.student.id} className="class-report-page">
+              <ReportBody report={report} printArea={false} />
+            </div>
+          ))}
+        </div>
       ) : null}
     </Modal>
   );

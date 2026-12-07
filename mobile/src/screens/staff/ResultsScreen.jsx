@@ -14,6 +14,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useBootstrap, useMyClasses } from '../../lib/hooks';
 import { useAction } from '../../lib/useAction';
 import { useToast } from '../../context/ToastContext';
+import { ClassReportActions } from '../../components/ReportActions';
 import {
   Avatar,
   Badge,
@@ -170,6 +171,17 @@ export default function ResultsScreen({ embedded = false }) {
       };
     });
   }, [sheet.data, scores, settings]);
+  const hasUnsavedChanges = useMemo(
+    () =>
+      rows.some(
+        (row) =>
+          Number(row.entry.ca1) !== Number(row.scores?.ca1 ?? 0) ||
+          Number(row.entry.ca2) !== Number(row.scores?.ca2 ?? 0) ||
+          Number(row.entry.exam) !== Number(row.scores?.exam ?? 0) ||
+          String(row.entry.remark || '') !== String(row.remark || '')
+      ),
+    [rows]
+  );
 
   const summary = useMemo(() => {
     const filled = rows.filter((row) => scores[row.student.id]);
@@ -350,6 +362,43 @@ export default function ResultsScreen({ embedded = false }) {
           style={{ marginBottom: 0 }}
         />
       </Card>
+
+      {classId && termId ? (
+        <Card style={{ marginTop: 12 }}>
+          <Text style={{ fontFamily: fonts.bold, fontSize: 13, color: colors.text }}>
+            Class reports
+          </Text>
+          <Text
+            style={{
+              marginTop: 6,
+              fontFamily: fonts.regular,
+              fontSize: 10,
+              lineHeight: 15,
+              color: colors.subtle,
+            }}
+          >
+            Export one report per student after every subject result is saved. Teachers need an
+            administrator to publish all results first.
+          </Text>
+          <ClassReportActions
+            classId={classId}
+            termId={sheet.data?.term?.id || termId}
+            disabled={hasUnsavedChanges}
+          />
+          {hasUnsavedChanges ? (
+            <Text
+              style={{
+                marginTop: 6,
+                fontFamily: fonts.regular,
+                fontSize: 10,
+                color: colors.subtle,
+              }}
+            >
+              Save your score changes before exporting reports.
+            </Text>
+          ) : null}
+        </Card>
+      ) : null}
 
       {!classes.length ? (
         <Card style={{ marginTop: 12 }}>

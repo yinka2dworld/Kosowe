@@ -41,7 +41,6 @@ export default function RegisterScreen() {
     lastName: '',
     email: '',
     password: '',
-    confirmPassword: '',
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -54,10 +53,6 @@ export default function RegisterScreen() {
     const required = ['schoolName', 'phone', 'firstName', 'lastName', 'email', 'password'];
     if (required.some((key) => !String(form[key]).trim())) {
       setError('Fill in every required field to create your school.');
-      return;
-    }
-    if (form.password !== form.confirmPassword) {
-      setError('The two passwords do not match.');
       return;
     }
     setError('');
@@ -215,14 +210,6 @@ export default function RegisterScreen() {
                 secureTextEntry
                 hint="At least 8 characters with upper and lower case letters, a number and a symbol."
               />
-              <Input
-                label="Confirm password *"
-                value={form.confirmPassword}
-                onChangeText={update('confirmPassword')}
-                placeholder="Re-enter your password"
-                secureTextEntry
-              />
-
               <Button size="lg" loading={loading} onPress={submit} style={{ marginTop: 4 }}>
                 Create my school account
               </Button>

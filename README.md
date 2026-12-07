@@ -112,7 +112,7 @@ Existing password accounts are never silently linked to a Google account by emai
 
 ### Real-time and background announcements
 
-Announcements update immediately in signed-in web and mobile sessions over an authenticated, school-scoped Socket.IO connection. Audiences are limited to all school users, teachers, or a selected class; student and parent accounts are not supported. The web app also plays a short sound after browser interaction; native foreground and background alerts use the device's default notification sound. A web push worker suppresses the OS alert while a Kosowe page is visible, avoiding duplicate foreground notifications.
+Announcements update immediately in signed-in web and mobile sessions over an authenticated, school-scoped Socket.IO connection. Audiences are limited to all school users, teachers, or a selected class; student and parent accounts are not supported. The mobile app shows an in-app alert for real-time foreground announcements. Registered native devices can also receive foreground and background push alerts with the device's default sound. The web app plays a short sound after browser interaction, and its push worker suppresses the OS alert while a Kosowe page is visible to avoid duplicate foreground notifications.
 
 For browser background notifications, configure all three API variables above. Generate a VAPID pair with `npx web-push generate-vapid-keys`, keep the private key only on the API server, and use an HTTPS `WEB_PUSH_SUBJECT` (`mailto:` or HTTPS URL). Production API startup fails if these values are missing. Users must select **Enable background notifications** in the web app and grant browser permission. Browser push requires HTTPS (localhost is supported for development) and a browser that supports Push API.
 
@@ -194,12 +194,14 @@ Key mobile-facing endpoints:
 
 - `GET /api/attendance?classId&date`, `POST /api/attendance`
 - `GET /api/results/sheet?classId&subjectId&termId`, `POST /api/results/save`
+- `GET /api/results/class-report?classId&termId` returns a complete class report set when every active student has a result for each class subject; teachers need published results, while administrators may include drafts.
 - `GET /api/fees/invoices`, `POST /api/fees/invoices`, `POST /api/fees/invoices/:id/payments`
 - `GET /api/billing`, `POST /api/billing/checkout`, `POST /api/billing/verify`
 
 ## Project notes
 
 - **Web**: React Router with role guards, TanStack Query, Tailwind CSS v4, Recharts, PWA manifest.
+- **Results**: Teachers can print/save a combined class PDF after all student-subject results are published; administrators can include drafts. Individual student reports remain available.
 - **Mobile**: React Navigation (native stack + role-specific bottom tabs), TanStack Query, Expo SecureStore for tokens, native UI kit, report-card PDF sharing/printing, Paystack browser checkout.
 - **Money** is stored in naira as integers; formatting helpers live in each client.
 - **Dates** are handled in the school's `Africa/Lagos` timezone by the API.

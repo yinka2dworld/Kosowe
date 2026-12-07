@@ -11,11 +11,12 @@ import {
   Term,
 } from '../models/index.js';
 import { ApiError, asyncHandler } from '../utils/api.js';
-import { assertCanEnterScores } from '../utils/access.js';
+import { assertCanEnterScores, assertCanManageClass } from '../utils/access.js';
 import { getAcademicContext } from '../utils/context.js';
 import { averageOf, descriptorFor, gradeResult } from '../utils/grading.js';
 import { objectId } from '../utils/validation.js';
 import { studentSummary } from '../utils/presenters.js';
+import { countMissingResultPairs } from '../utils/result-completeness.js';
 
 const cellsSchema = z.object({
   classId: objectId,
@@ -38,6 +39,11 @@ const publishSchema = z.object({
   classId: objectId,
   subjectId: objectId,
   termId: objectId,
+});
+
+const classReportQuerySchema = z.object({
+  classId: objectId,
+  termId: objectId.optional(),
 });
 
 async function resolveTerm(schoolId, termId) {
@@ -407,6 +413,181 @@ export const getReport = asyncHandler(async (req, res) => {
     includeDrafts: req.user.role === 'admin',
   });
   res.json(report);
+});
+
+export const getClassReport = asyncHandler(async (req, res) => {
+  const { classId, termId } = classReportQuerySchema.parse(req.query);
+  const schoolId = req.user.school;
+  const klass = await SchoolClass.findOne({ _id: classId, school: schoolId }).select(
+    'name subjects'
+  );
+  if (!klass) throw new ApiError(404, 'Class not found.');
+  await assertCanManageClass(req.user, klass._id);
+
+  const term = await resolveTerm(schoolId, termId);
+  const school = await School.findById(schoolId);
+  const students = await Student.find({
+    school: schoolId,
+    class: klass._id,
+    status: 'active',
+  })
+    .select('firstName middleName lastName admissionNo gender status')
+    .sort({ lastName: 1, firstName: 1 });
+  if (!students.length) {
+    throw new ApiError(409, 'This class has no active students to include in a report.');
+  }
+
+  const subjectFilter = { school: schoolId, isActive: true };
+  if (klass.subjects.length) subjectFilter._id = { $in: klass.subjects };
+  const subjects = await Subject.find(subjectFilter).select('name code').sort({ name: 1 });
+  if (!subjects.length) {
+    throw new ApiError(409, 'This class has no active subjects configured for results.');
+  }
+
+  const studentIds = students.map((student) => student._id);
+  const subjectIds = subjects.map((subject) => subject._id);
+  const resultRecords = await Result.find({
+    school: schoolId,
+    class: klass._id,
+    term: term._id,
+    student: { $in: studentIds },
+    subject: { $in: subjectIds },
+  })
+    .populate('subject', 'name code')
+    .sort({ createdAt: 1 });
+
+  const includeDrafts = req.user.role === 'admin';
+  const missingResults = countMissingResultPairs(studentIds, subjectIds, resultRecords, {
+    publishedOnly: !includeDrafts,
+  });
+  if (missingResults) {
+    throw new ApiError(
+      409,
+      `Class reports are not ready: ${missingResults} student-subject result(s) are missing or unpublished.`
+    );
+  }
+
+  const publishedRanking = await Result.aggregate([
+    {
+      $match: {
+        school: new mongoose.Types.ObjectId(schoolId),
+        class: klass._id,
+        term: term._id,
+        student: { $in: studentIds },
+        subject: { $in: subjectIds },
+        ...(includeDrafts ? {} : { status: 'published' }),
+      },
+    },
+    {
+      $group: {
+        _id: '$student',
+        total: { $sum: '$total' },
+        subjects: { $sum: 1 },
+      },
+    },
+    { $match: { subjects: { $gt: 0 } } },
+    { $project: { average: { $divide: ['$total', '$subjects'] } } },
+    { $sort: { average: -1 } },
+  ]);
+  const positions = new Map();
+  let previousAverage = null;
+  let currentRank = 0;
+  publishedRanking.forEach((row, index) => {
+    if (previousAverage === null || row.average !== previousAverage) {
+      currentRank = index + 1;
+      previousAverage = row.average;
+    }
+    positions.set(String(row._id), currentRank);
+  });
+
+  const studentIdSet = new Set(studentIds.map(String));
+  const attendanceByStudent = new Map();
+  const attendanceDocs = await Attendance.find({
+    school: schoolId,
+    term: term._id,
+    'records.student': { $in: studentIds },
+  }).select('records');
+  for (const attendanceDoc of attendanceDocs) {
+    for (const record of attendanceDoc.records) {
+      const id = String(record.student);
+      if (!studentIdSet.has(id)) continue;
+      const records = attendanceByStudent.get(id) || [];
+      records.push(record);
+      attendanceByStudent.set(id, records);
+    }
+  }
+
+  const resultsByStudent = new Map();
+  for (const result of resultRecords) {
+    if (!includeDrafts && result.status !== 'published') continue;
+    const id = String(result.student);
+    const results = resultsByStudent.get(id) || [];
+    results.push(result);
+    resultsByStudent.set(id, results);
+  }
+
+  const gradingScale = school?.settings?.gradingScale || [];
+  const termData = {
+    id: term._id.toString(),
+    name: term.name,
+    session: term.session
+      ? { id: term.session._id?.toString(), name: term.session.name }
+      : null,
+  };
+  const classData = { id: klass._id.toString(), name: klass.name };
+  const reports = students.map((student) => {
+    const id = String(student._id);
+    const results = resultsByStudent.get(id) || [];
+    const average = averageOf(results.map((result) => result.total));
+    const averageGrade = gradingScale.find(
+      (row) => average >= row.min && average <= row.max
+    );
+
+    return {
+      student: {
+        ...studentSummary(student),
+        class: classData,
+      },
+      term: termData,
+      results: results.map((result) => ({
+        id: result._id.toString(),
+        subject: result.subject
+          ? {
+              id: result.subject._id.toString(),
+              name: result.subject.name,
+              code: result.subject.code,
+            }
+          : null,
+        scores: result.scores,
+        total: result.total,
+        grade: result.grade,
+        remark: result.remark,
+        teacherRemark: result.teacherRemark,
+        status: result.status,
+      })),
+      summary: {
+        subjects: results.length,
+        total: results.reduce((sum, result) => sum + result.total, 0),
+        average,
+        grade: averageGrade?.grade || '',
+        position: positions.get(id) || null,
+        outOf: publishedRanking.length,
+        attendance: attendanceSummary(attendanceByStudent.get(id)),
+        descriptor: descriptorFor(average),
+      },
+    };
+  });
+
+  res.json({
+    class: classData,
+    term: termData,
+    subjects: subjects.map((subject) => ({
+      id: subject._id.toString(),
+      name: subject.name,
+      code: subject.code,
+    })),
+    reports,
+  });
 });
 
 export const getTermsForResults = asyncHandler(async (req, res) => {

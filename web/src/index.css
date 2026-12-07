@@ -264,10 +264,13 @@ html.dark select {
     visibility: hidden;
   }
   .print-area,
-  .print-area * {
+  .print-area *,
+  .class-report-print,
+  .class-report-print * {
     visibility: visible;
   }
-  .print-area {
+  .print-area,
+  .class-report-print {
     position: absolute;
     inset: 0 auto auto 0;
     width: 100%;
@@ -276,6 +279,14 @@ html.dark select {
   }
   .print-area table {
     font-size: 10pt;
+  }
+  .class-report-page {
+    break-after: page;
+    page-break-after: always;
+  }
+  .class-report-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
   }
   @page {
     margin: 14mm;

@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Eye,
+  Printer,
   Save,
   Send,
   Undo2,
@@ -26,7 +27,7 @@ import {
   Select,
   StatCard,
 } from '../components/ui.jsx';
-import { ReportCardModal } from '../components/ReportCard.jsx';
+import { ClassReportModal, ReportCardModal } from '../components/ReportCard.jsx';
 import {
   cn,
   formatNumber,
@@ -76,6 +77,7 @@ export default function Results() {
   const [confirmAction, setConfirmAction] = useState(null);
   const [confirming, setConfirming] = useState(false);
   const [reportTarget, setReportTarget] = useState(null);
+  const [classReportOpen, setClassReportOpen] = useState(false);
 
   const bootstrapQuery = useQuery({
     queryKey: ['academics'],
@@ -286,6 +288,14 @@ export default function Results() {
         actions={
           sheet ? (
             <>
+              <Button
+                variant="secondary"
+                onClick={() => setClassReportOpen(true)}
+                disabled={dirty}
+                title={dirty ? 'Save your scores before creating class reports.' : undefined}
+              >
+                <Printer className="h-4 w-4" /> Class reports PDF
+              </Button>
               {isAdmin ? (
                 <>
                   {sheet.publishedCount > 0 ? (
@@ -613,6 +623,13 @@ export default function Results() {
         studentId={reportTarget?.id}
         termId={termId}
         studentName={reportTarget?.name}
+      />
+      <ClassReportModal
+        open={classReportOpen}
+        onClose={() => setClassReportOpen(false)}
+        classId={classId}
+        termId={termId}
+        className={classes.find((klass) => klass.id === classId)?.name}
       />
     </div>
   );
