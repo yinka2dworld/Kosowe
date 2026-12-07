@@ -77,12 +77,27 @@ accounts.
    `GOOGLE_CLIENT_SECRET` in Render, plus `API_PUBLIC_URL` or an exact HTTPS
    `GOOGLE_REDIRECT_URI`. Register the production web origin and API callback URL in Google
    Cloud Console. Never put the client secret in a client app.
-5. **Mobile release:** initialize/link the app to your own EAS project with
-   `cd mobile && npx eas-cli@latest init`. Set `EXPO_PUBLIC_API_URL` and
-   `EXPO_PUBLIC_EAS_PROJECT_ID` in the EAS production environment. The API URL must be HTTPS
-   and end in `/api`; the app intentionally fails a production build if it is missing or
-   invalid. Configure Apple/Google store signing and APNs/FCM push credentials before
-   releasing. Build with `npx eas-cli@latest build --profile production --platform all`.
+5. **Mobile release:** the app is already linked to the EAS project in `mobile/app.json`.
+   Set `EXPO_PUBLIC_API_URL` in the EAS `preview` and `production` environments to the
+   corresponding HTTPS API URL ending in `/api`. The app intentionally fails a production
+   build if this value is missing or invalid. Configure Apple/Google store signing and
+   APNs/FCM push credentials before releasing. Build with
+   `npx eas-cli@latest build --profile production --platform all`.
+
+   EAS Update is configured with separate `preview` and `production` channels and an
+   `appVersion` runtime policy. Install a new store build after enabling OTA; builds
+   distributed before this configuration cannot receive EAS Updates. For JavaScript and
+   asset-only changes, publish to preview and test before production:
+
+   ```bash
+   cd mobile
+   npx eas-cli@latest update --channel preview --environment preview --message "Describe the update"
+   npx eas-cli@latest update --channel production --environment production --message "Describe the update"
+   ```
+
+   Changes to native code, native dependencies, permissions, or app configuration still
+   require a new EAS build and store release. Bump `expo.version` when changing the native
+   runtime so older builds do not receive incompatible updates.
 
 The API health check is `/api/health`. Keep the Render, Netlify, MongoDB, Google, Paystack,
 and EAS credentials in their respective provider secret/environment settings, not in source

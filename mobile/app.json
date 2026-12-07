@@ -38,6 +38,12 @@
         "projectId": "04decd7f-328b-461d-8841-c28742c61a52"
       }
     },
-    "owner": "yinka2dworld"
+    "owner": "yinka2dworld",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/04decd7f-328b-461d-8841-c28742c61a52"
+    }
   }
 }
