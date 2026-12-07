@@ -257,7 +257,7 @@ export default function SettingsScreen() {
               label="School name *"
               value={profile.name}
               onChangeText={updateProfile('name')}
-              placeholder="Bright Future Academy"
+              placeholder="Enter school name"
               autoCapitalize="words"
             />
             <SelectField
@@ -270,7 +270,7 @@ export default function SettingsScreen() {
               label="School email"
               value={profile.email}
               onChangeText={updateProfile('email')}
-              placeholder="hello@school.edu.ng"
+              placeholder="Enter school email"
               keyboardType="email-address"
               autoCapitalize="none"
               autoCorrect={false}
@@ -279,7 +279,7 @@ export default function SettingsScreen() {
               label="Phone"
               value={profile.phone}
               onChangeText={updateProfile('phone')}
-              placeholder="+234 800 000 0000"
+              placeholder="Enter phone number"
               keyboardType="phone-pad"
             />
             <Input
@@ -400,7 +400,7 @@ export default function SettingsScreen() {
                   label="Grade"
                   value={row.grade}
                   onChangeText={updateScale(index, 'grade')}
-                  placeholder="A1"
+                  placeholder="Enter grade"
                   autoCapitalize="characters"
                   style={styles.gradeField}
                 />

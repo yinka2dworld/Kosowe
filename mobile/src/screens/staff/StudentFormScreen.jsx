@@ -175,7 +175,7 @@ export default function StudentFormScreen() {
           label="First name *"
           value={form.firstName}
           onChangeText={update('firstName')}
-          placeholder="Chidera"
+          placeholder="Enter first name"
           autoCapitalize="words"
         />
         <Input
@@ -189,7 +189,7 @@ export default function StudentFormScreen() {
           label="Last name *"
           value={form.lastName}
           onChangeText={update('lastName')}
-          placeholder="Okafor"
+          placeholder="Enter last name"
           autoCapitalize="words"
         />
         <Text style={styles.fieldLabel}>Gender</Text>
@@ -246,7 +246,7 @@ export default function StudentFormScreen() {
           label="House"
           value={form.house}
           onChangeText={update('house')}
-          placeholder="e.g. Falcon House"
+          placeholder="Enter house name"
           autoCapitalize="words"
         />
         <Input
@@ -272,7 +272,7 @@ export default function StudentFormScreen() {
           label="Full name *"
           value={form.guardian.name}
           onChangeText={updateGuardian('name')}
-          placeholder="e.g. Ngozi Okafor"
+          placeholder="Enter guardian name"
           autoCapitalize="words"
         />
         <SelectField
@@ -285,14 +285,14 @@ export default function StudentFormScreen() {
           label="Phone"
           value={form.guardian.phone}
           onChangeText={updateGuardian('phone')}
-          placeholder="+234 800 000 0000"
+          placeholder="Enter phone number"
           keyboardType="phone-pad"
         />
         <Input
           label="Email"
           value={form.guardian.email}
           onChangeText={updateGuardian('email')}
-          placeholder="parent@example.com"
+          placeholder="Enter email address"
           keyboardType="email-address"
           autoCapitalize="none"
         />
@@ -300,7 +300,7 @@ export default function StudentFormScreen() {
           label="Occupation"
           value={form.guardian.occupation}
           onChangeText={updateGuardian('occupation')}
-          placeholder="e.g. Entrepreneur"
+          placeholder="Enter occupation"
           autoCapitalize="words"
         />
         <Input

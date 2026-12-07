@@ -167,21 +167,21 @@ export default function StaffFormScreen() {
           label="First name *"
           value={form.firstName}
           onChangeText={update('firstName')}
-          placeholder="Amaka"
+          placeholder="Enter first name"
           autoCapitalize="words"
         />
         <Input
           label="Last name *"
           value={form.lastName}
           onChangeText={update('lastName')}
-          placeholder="Nwosu"
+          placeholder="Enter last name"
           autoCapitalize="words"
         />
         <Input
           label="Email address *"
           value={form.email}
           onChangeText={update('email')}
-          placeholder="staff@school.edu.ng"
+          placeholder="Enter email address"
           keyboardType="email-address"
           autoCapitalize="none"
           autoCorrect={false}
@@ -190,7 +190,7 @@ export default function StaffFormScreen() {
           label="Phone number"
           value={form.phone}
           onChangeText={update('phone')}
-          placeholder="+234 800 000 0000"
+          placeholder="Enter phone number"
           keyboardType="phone-pad"
         />
         <SelectField
@@ -237,13 +237,13 @@ export default function StaffFormScreen() {
           label="Designation"
           value={form.designation}
           onChangeText={update('designation')}
-          placeholder={form.role === 'teacher' ? 'Teacher' : 'Administrative staff'}
+          placeholder="Enter designation"
         />
         <Input
           label="Department"
           value={form.department}
           onChangeText={update('department')}
-          placeholder="e.g. Sciences"
+          placeholder="Enter department"
           autoCapitalize="words"
         />
         <Input
@@ -257,7 +257,7 @@ export default function StaffFormScreen() {
           label="Highest qualification"
           value={form.qualification}
           onChangeText={update('qualification')}
-          placeholder="e.g. B.Ed. Mathematics"
+          placeholder="Enter highest qualification"
         />
         <Input
           label="Address"

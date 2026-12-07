@@ -420,7 +420,7 @@ export default function AttendanceScreen({ embedded = false }) {
           label="Note"
           value={noteText}
           onChangeText={setNoteText}
-          placeholder="e.g. Arrived late after a medical appointment."
+          placeholder="Optional note"
           multiline
         />
       </Sheet>

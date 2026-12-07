@@ -98,7 +98,7 @@ export default function LoginScreen() {
                   label="Email address"
                   value={form.email}
                   onChangeText={(email) => setForm((previous) => ({ ...previous, email }))}
-                  placeholder="you@school.edu.ng"
+                  placeholder="Enter email address"
                   keyboardType="email-address"
                   autoCapitalize="none"
                   autoCorrect={false}

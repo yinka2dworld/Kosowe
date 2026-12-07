@@ -98,7 +98,7 @@ export default function Login() {
               autoComplete="email"
               required
               className="pl-10"
-              placeholder="you@school.edu.ng"
+              placeholder="Enter email address"
               value={form.email}
               onChange={update('email')}
             />

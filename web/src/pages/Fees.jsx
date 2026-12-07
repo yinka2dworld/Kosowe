@@ -231,7 +231,7 @@ function InvoiceCreateModal({ open, onClose, bootstrap }) {
               required
               value={form.title}
               onChange={update('title')}
-              placeholder="e.g. First Term Fees 2026/2027"
+              placeholder="Enter invoice title"
             />
           </Field>
           <Field label="Term" htmlFor="invoiceTerm" required>
@@ -406,7 +406,7 @@ function InvoiceCreateModal({ open, onClose, bootstrap }) {
             {form.items.map((item, index) => (
               <div key={index} className="flex items-center gap-2">
                 <Input
-                  placeholder={`Fee item ${index + 1} — e.g. Tuition`}
+                  placeholder={`Enter item ${index + 1} name`}
                   value={item.name}
                   onChange={(event) => updateItem(index, 'name', event.target.value)}
                 />
@@ -578,7 +578,7 @@ function PaymentModal({ open, onClose, invoice }) {
               id="paymentReference"
               value={form.reference}
               onChange={update('reference')}
-              placeholder="e.g. GTB-982736"
+              placeholder="Enter payment reference"
             />
           </Field>
           <Field label="Note" htmlFor="paymentNote" className="sm:col-span-2">

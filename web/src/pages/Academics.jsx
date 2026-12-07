@@ -129,7 +129,7 @@ function SessionModal({ open, onClose }) {
             required
             value={form.name}
             onChange={update('name')}
-            placeholder="2026/2027"
+            placeholder="Enter session name"
           />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -279,7 +279,7 @@ function ClassModal({ open, onClose, klass, staff = [], subjects = [] }) {
               required
               value={form.name}
               onChange={update('name')}
-              placeholder="e.g. Primary 4A"
+              placeholder="Enter class name"
             />
           </Field>
           <Field label="Level" htmlFor="classLevel" error={fieldErrors.level}>
@@ -292,8 +292,8 @@ function ClassModal({ open, onClose, klass, staff = [], subjects = [] }) {
               ))}
             </Select>
           </Field>
-          <Field label="Arm" htmlFor="classArm" hint="Optional, e.g. A, B, Gold.">
-            <Input id="classArm" value={form.arm} onChange={update('arm')} placeholder="A" />
+          <Field label="Arm" htmlFor="classArm" hint="Optional class arm label.">
+            <Input id="classArm" value={form.arm} onChange={update('arm')} placeholder="Enter class arm" />
           </Field>
           <Field label="Capacity" htmlFor="classCapacity" error={fieldErrors.capacity}>
             <Input
@@ -448,7 +448,7 @@ function SubjectModal({ open, onClose, subject }) {
             required
             value={form.name}
             onChange={update('name')}
-            placeholder="e.g. Mathematics"
+            placeholder="Enter subject name"
           />
         </Field>
         <Field label="Subject code" htmlFor="subjectCode" required error={fieldErrors.code}>
@@ -457,7 +457,7 @@ function SubjectModal({ open, onClose, subject }) {
             required
             value={form.code}
             onChange={update('code')}
-            placeholder="MTH"
+            placeholder="Enter subject code"
             maxLength={12}
           />
         </Field>

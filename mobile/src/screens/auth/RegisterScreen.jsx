@@ -162,7 +162,7 @@ export default function RegisterScreen() {
                 label="School name *"
                 value={form.schoolName}
                 onChangeText={update('schoolName')}
-                placeholder="e.g. Bright Future Academy"
+                placeholder="Enter school name"
                 autoCapitalize="words"
               />
               <SelectField
@@ -175,7 +175,7 @@ export default function RegisterScreen() {
                 label="School phone *"
                 value={form.phone}
                 onChangeText={update('phone')}
-                placeholder="+234 800 000 0000"
+                placeholder="Enter school phone"
                 keyboardType="phone-pad"
               />
 
@@ -185,7 +185,7 @@ export default function RegisterScreen() {
                   label="First name *"
                   value={form.firstName}
                   onChangeText={update('firstName')}
-                  placeholder="Ifeoma"
+                  placeholder="Enter first name"
                   autoCapitalize="words"
                   style={styles.rowField}
                 />
@@ -193,7 +193,7 @@ export default function RegisterScreen() {
                   label="Last name *"
                   value={form.lastName}
                   onChangeText={update('lastName')}
-                  placeholder="Adegoke"
+                  placeholder="Enter last name"
                   autoCapitalize="words"
                   style={styles.rowField}
                 />
@@ -202,7 +202,7 @@ export default function RegisterScreen() {
                 label="Email address *"
                 value={form.email}
                 onChangeText={update('email')}
-                placeholder="you@school.edu.ng"
+                placeholder="Enter email address"
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}

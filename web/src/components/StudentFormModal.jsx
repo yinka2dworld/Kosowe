@@ -179,7 +179,7 @@ export function StudentFormModal({ open, onClose, student, classes = [] }) {
                 required
                 value={form.firstName}
                 onChange={update('firstName')}
-                placeholder="Chidera"
+                placeholder="Enter first name"
               />
             </Field>
             <Field label="Last name" htmlFor="lastName" required error={fieldErrors.lastName}>
@@ -188,7 +188,7 @@ export function StudentFormModal({ open, onClose, student, classes = [] }) {
                 required
                 value={form.lastName}
                 onChange={update('lastName')}
-                placeholder="Nwosu"
+                placeholder="Enter last name"
               />
             </Field>
             <Field label="Middle name" htmlFor="middleName" error={fieldErrors.middleName}>
@@ -260,7 +260,7 @@ export function StudentFormModal({ open, onClose, student, classes = [] }) {
                 id="house"
                 value={form.house}
                 onChange={update('house')}
-                placeholder="e.g. Emerald"
+                placeholder="Enter house name"
               />
             </Field>
             <Field label="Home address" htmlFor="address" className="sm:col-span-2" error={fieldErrors.address}>
@@ -290,7 +290,7 @@ export function StudentFormModal({ open, onClose, student, classes = [] }) {
                 required
                 value={form.guardianName}
                 onChange={update('guardianName')}
-                placeholder="Mrs. Ifeoma Nwosu"
+                placeholder="Enter guardian name"
               />
             </Field>
             <Field label="Relationship" htmlFor="guardianRelationship">
@@ -311,7 +311,7 @@ export function StudentFormModal({ open, onClose, student, classes = [] }) {
                 id="guardianPhone"
                 value={form.guardianPhone}
                 onChange={update('guardianPhone')}
-                placeholder="+234 800 000 0000"
+                placeholder="Enter phone number"
               />
             </Field>
             <Field
@@ -325,7 +325,7 @@ export function StudentFormModal({ open, onClose, student, classes = [] }) {
                 type="email"
                 value={form.guardianEmail}
                 onChange={update('guardianEmail')}
-                placeholder="parent@email.com"
+                placeholder="Enter email address"
               />
             </Field>
             <Field label="Occupation" htmlFor="guardianOccupation">
@@ -333,7 +333,7 @@ export function StudentFormModal({ open, onClose, student, classes = [] }) {
                 id="guardianOccupation"
                 value={form.guardianOccupation}
                 onChange={update('guardianOccupation')}
-                placeholder="e.g. Entrepreneur"
+                placeholder="Enter occupation"
               />
             </Field>
             <Field label="Address" htmlFor="guardianAddress">

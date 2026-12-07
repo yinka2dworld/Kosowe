@@ -137,7 +137,7 @@ export default function Register() {
             <Input
               id="schoolName"
               required
-              placeholder="e.g. Bright Future Academy"
+              placeholder="Enter school name"
               value={form.schoolName}
               onChange={update('schoolName')}
             />
@@ -147,7 +147,7 @@ export default function Register() {
             <Input
               id="phone"
               required
-              placeholder="+234 800 000 0000"
+              placeholder="Enter school phone"
               value={form.phone}
               onChange={update('phone')}
             />
@@ -158,7 +158,7 @@ export default function Register() {
               id="firstName"
               required
               autoComplete="given-name"
-              placeholder="Ifeoma"
+              placeholder="Enter first name"
               value={form.firstName}
               onChange={update('firstName')}
             />
@@ -169,7 +169,7 @@ export default function Register() {
               id="lastName"
               required
               autoComplete="family-name"
-              placeholder="Adegoke"
+              placeholder="Enter last name"
               value={form.lastName}
               onChange={update('lastName')}
             />
@@ -187,7 +187,7 @@ export default function Register() {
               type="email"
               required
               autoComplete="email"
-              placeholder="admin@yourschool.edu.ng"
+              placeholder="Enter email address"
               value={form.email}
               onChange={update('email')}
             />

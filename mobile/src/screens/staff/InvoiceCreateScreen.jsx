@@ -151,7 +151,7 @@ export default function InvoiceCreateScreen() {
           label="Title *"
           value={title}
           onChangeText={setTitle}
-          placeholder="e.g. First Term Tuition"
+          placeholder="Enter invoice title"
           autoCapitalize="words"
         />
         <SelectField
@@ -273,7 +273,7 @@ export default function InvoiceCreateScreen() {
                 label={index === 0 ? 'Item name' : `Item ${index + 1}`}
                 value={item.name}
                 onChangeText={updateItem(index, 'name')}
-                placeholder="e.g. Tuition"
+                placeholder="Enter item name"
                 style={styles.itemName}
               />
               <Input

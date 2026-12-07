@@ -122,7 +122,7 @@ function SessionSheet({ visible, onClose }) {
         label="Session name *"
         value={form.name}
         onChangeText={update('name')}
-        placeholder="2026/2027"
+        placeholder="Enter session name"
       />
       <View style={styles.row}>
         <Input
@@ -224,7 +224,7 @@ function ClassSheet({ visible, onClose, klass, staff = [], subjects = [] }) {
         label="Class name *"
         value={form.name}
         onChangeText={update('name')}
-        placeholder="e.g. Primary 4A"
+        placeholder="Enter class name"
         autoCapitalize="words"
       />
       <SelectField
@@ -239,7 +239,7 @@ function ClassSheet({ visible, onClose, klass, staff = [], subjects = [] }) {
           label="Arm"
           value={form.arm}
           onChangeText={update('arm')}
-          placeholder="A"
+          placeholder="Enter class arm"
           style={styles.rowField}
         />
         <Input
@@ -349,14 +349,14 @@ function SubjectSheet({ visible, onClose, subject }) {
         label="Subject name *"
         value={form.name}
         onChangeText={(name) => setForm((previous) => ({ ...previous, name }))}
-        placeholder="e.g. Mathematics"
+        placeholder="Enter subject name"
         autoCapitalize="words"
       />
       <Input
         label="Subject code *"
         value={form.code}
         onChangeText={(code) => setForm((previous) => ({ ...previous, code }))}
-        placeholder="MTH"
+        placeholder="Enter subject code"
         autoCapitalize="characters"
         maxLength={12}
       />

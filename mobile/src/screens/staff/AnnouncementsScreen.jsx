@@ -127,7 +127,7 @@ function AnnouncementSheet({ visible, onClose, announcement, classes = [] }) {
         label="Title *"
         value={form.title}
         onChangeText={update('title')}
-        placeholder="e.g. Mid-term break"
+        placeholder="Enter announcement title"
         autoCapitalize="sentences"
         maxLength={160}
       />

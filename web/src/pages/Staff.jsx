@@ -254,7 +254,7 @@ function StaffFormModal({ open, onClose, staff, classes, subjects }) {
                 id="qualification"
                 value={form.qualification}
                 onChange={update('qualification')}
-                placeholder="e.g. B.Ed. Mathematics"
+                placeholder="Enter highest qualification"
               />
             </Field>
             <Field

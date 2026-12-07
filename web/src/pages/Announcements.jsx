@@ -141,7 +141,7 @@ function AnnouncementModal({ open, onClose, announcement, classes }) {
             maxLength={160}
             value={form.title}
             onChange={update('title')}
-            placeholder="e.g. Mid-term break and resumption date"
+            placeholder="Enter announcement title"
           />
         </Field>
 
