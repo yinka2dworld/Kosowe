@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "Kosowe",
+    "slug": "kosowe",
+    "scheme": "kosowe",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "ng.kosowe.app"
+    },
+    "android": {
+      "package": "ng.kosowe.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#03261c",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "color": "#594876",
+          "defaultChannel": "announcements"
+        }
+      ]
+    ],
+    "extra": {
+      "apiUrl": "",
+      "eas": {
+        "projectId": "04decd7f-328b-461d-8841-c28742c61a52"
+      }
+    },
+    "owner": "yinka2dworld"
+  }
+}

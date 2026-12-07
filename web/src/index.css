@@ -1,0 +1,319 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-brand-50: #f7f5fa;
+  --color-brand-100: #eeeaf4;
+  --color-brand-200: #ddd6e9;
+  --color-brand-300: #c5bad9;
+  --color-brand-400: #a99ac5;
+  --color-brand-500: #8977aa;
+  --color-brand-600: #705d91;
+  --color-brand-700: #594876;
+  --color-brand-800: #46395f;
+  --color-brand-900: #352c49;
+  --color-brand-950: #282235;
+
+  --color-violet-50: #f7f5fa;
+  --color-violet-100: #eeeaf4;
+  --color-violet-200: #ddd6e9;
+  --color-violet-300: #c5bad9;
+  --color-violet-400: #a99ac5;
+  --color-violet-500: #8977aa;
+  --color-violet-600: #705d91;
+  --color-violet-700: #594876;
+  --color-violet-800: #46395f;
+  --color-violet-900: #352c49;
+
+  --color-ink-900: #282532;
+  --color-ink-700: #46424f;
+  --color-cream: #faf9fc;
+
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-slate-950: #020617;
+}
+
+html.dark {
+  color-scheme: dark;
+  --color-brand-50: #302b38;
+  --color-brand-100: #3b3447;
+  --color-brand-200: #514762;
+  --color-brand-300: #695b7d;
+  --color-brand-400: #8877a0;
+  --color-brand-500: #a99ac5;
+  --color-brand-600: #c5bad9;
+  --color-brand-700: #ddd6e9;
+  --color-brand-800: #eeeaf4;
+  --color-brand-900: #f7f5fa;
+  --color-brand-950: #282235;
+
+  --color-violet-50: #302b38;
+  --color-violet-100: #3b3447;
+  --color-violet-200: #514762;
+  --color-violet-300: #695b7d;
+  --color-violet-400: #8877a0;
+  --color-violet-500: #a99ac5;
+  --color-violet-600: #c5bad9;
+  --color-violet-700: #ddd6e9;
+  --color-violet-800: #eeeaf4;
+  --color-violet-900: #f7f5fa;
+
+  --color-slate-50: #15141a;
+  --color-slate-100: #1b1a21;
+  --color-slate-200: #292731;
+  --color-slate-300: #3a3743;
+  --color-slate-400: #625e6b;
+  --color-slate-500: #a29eaa;
+  --color-slate-600: #c2bec9;
+  --color-slate-700: #d7d4dd;
+  --color-slate-800: #e8e6ec;
+  --color-slate-900: #f4f2f7;
+  --color-slate-950: #faf9fc;
+
+  --color-ink-900: #f4f2f7;
+  --color-ink-700: #d7d4dd;
+  --color-cream: #15141a;
+}
+
+html.dark body {
+  background-color: #15141a;
+  color: #e8e6ec;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/85,
+html.dark .bg-white\/90,
+html.dark .bg-\[\#faf9fc\],
+html.dark .bg-\[\#fcfbff\],
+html.dark .bg-\[\#fbfcfa\] {
+  background-color: #1b1a21;
+}
+
+html.dark .dark-theme-toggle {
+  background-color: #292731;
+  border-color: #3a3743;
+  color: #e8e6ec;
+}
+
+html.dark .bg-brand-700 {
+  background-color: #594876;
+}
+
+html.dark .bg-brand-800 {
+  background-color: #46395f;
+}
+
+html.dark .bg-brand-900 {
+  background-color: #352c49;
+}
+
+html.dark .bg-brand-950 {
+  background-color: #282235;
+}
+
+html.dark .bg-violet-600,
+html.dark .bg-violet-500 {
+  background-color: #594876;
+}
+
+html.dark .bg-violet-50 {
+  background-color: #302b38;
+}
+
+html.dark .bg-violet-100 {
+  background-color: #3b3447;
+}
+
+html.dark .bg-violet-50\/50,
+html.dark .bg-violet-50\/60,
+html.dark .bg-violet-50\/70 {
+  background-color: rgb(48 43 56 / 0.7);
+}
+
+html.dark .text-violet-700,
+html.dark .text-violet-800 {
+  color: #ddd6e9;
+}
+
+html.dark .border-violet-100,
+html.dark .border-violet-200 {
+  border-color: #514762;
+}
+
+html.dark .bg-\[\#f7f9f5\],
+html.dark .bg-\[\#e7ede7\] {
+  background-color: #1b1a21;
+}
+
+html.dark input,
+html.dark textarea,
+html.dark select {
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-[#faf9fc] font-sans text-slate-800 antialiased;
+  }
+
+  ::selection {
+    @apply bg-brand-200 text-brand-950;
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: 0.55;
+    cursor: pointer;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Thin, unobtrusive scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #dedbe4;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #c8c3d1;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.18s ease-out both;
+}
+.animate-slide-up {
+  animation: slide-up 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.auth-pattern {
+  background-image: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.14) 1px, transparent 0);
+  background-size: 26px 26px;
+}
+
+.auth-glow {
+  background: radial-gradient(ellipse 60% 50% at 30% 20%, rgba(197, 186, 217, 0.3), transparent 70%);
+}
+
+.card-shadow {
+  box-shadow: 0 1px 2px rgba(40, 34, 53, 0.04), 0 10px 30px -18px rgba(40, 34, 53, 0.12);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    padding: 0;
+    background: #fff;
+  }
+  .print-area table {
+    font-size: 10pt;
+  }
+  @page {
+    margin: 14mm;
+  }
+}
+
+table.data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+}
+table.data-table thead th {
+  background: #faf9fc;
+  color: #706d78;
+  font-weight: 600;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  white-space: nowrap;
+  border-bottom: 1px solid #eeecf1;
+}
+table.data-table thead th:first-child {
+  border-top-left-radius: 0.75rem;
+}
+table.data-table thead th:last-child {
+  border-top-right-radius: 0.75rem;
+}
+table.data-table tbody td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #f0eef3;
+  vertical-align: middle;
+}
+table.data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+table.data-table tbody tr {
+  transition: background-color 0.12s ease;
+}
+table.data-table tbody tr:hover {
+  background: #fcfbfd;
+}
