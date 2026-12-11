@@ -1,25 +1,25 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext.jsx';
 import { AppLayout } from './components/Layout.jsx';
 import { LogoMark } from './components/Brand.jsx';
 import { Spinner } from './components/ui.jsx';
 
-import Login from './pages/Login.jsx';
-import Register from './pages/Register.jsx';
-import Dashboard from './pages/Dashboard.jsx';
-import Students from './pages/Students.jsx';
-import StudentProfile from './pages/StudentProfile.jsx';
-import Staff from './pages/Staff.jsx';
-import Academics from './pages/Academics.jsx';
-import Attendance from './pages/Attendance.jsx';
-import Results from './pages/Results.jsx';
-import Fees from './pages/Fees.jsx';
-import Announcements from './pages/Announcements.jsx';
-import Settings from './pages/Settings.jsx';
-import Billing from './pages/Billing.jsx';
-import BillingVerify from './pages/BillingVerify.jsx';
-import NotFound from './pages/NotFound.jsx';
+const Login = lazy(() => import('./pages/Login.jsx'));
+const Register = lazy(() => import('./pages/Register.jsx'));
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
+const Students = lazy(() => import('./pages/Students.jsx'));
+const StudentProfile = lazy(() => import('./pages/StudentProfile.jsx'));
+const Staff = lazy(() => import('./pages/Staff.jsx'));
+const Academics = lazy(() => import('./pages/Academics.jsx'));
+const Attendance = lazy(() => import('./pages/Attendance.jsx'));
+const Results = lazy(() => import('./pages/Results.jsx'));
+const Fees = lazy(() => import('./pages/Fees.jsx'));
+const Announcements = lazy(() => import('./pages/Announcements.jsx'));
+const Settings = lazy(() => import('./pages/Settings.jsx'));
+const Billing = lazy(() => import('./pages/Billing.jsx'));
+const BillingVerify = lazy(() => import('./pages/BillingVerify.jsx'));
+const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 
 function roleHome(user) {
   if (!user) return '/login';
@@ -80,15 +80,24 @@ function ScrollToTop() {
   return null;
 }
 
+function RouteLoadingScreen() {
+  return (
+    <div className="grid min-h-[50vh] place-items-center">
+      <Spinner className="h-6 w-6 text-brand-500" />
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <>
       <ScrollToTop />
-      <Routes>
-        <Route element={<GuestOnly />}>
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-        </Route>
+      <Suspense fallback={<RouteLoadingScreen />}>
+        <Routes>
+          <Route element={<GuestOnly />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+          </Route>
 
         <Route element={<RequireAuth roles={['admin', 'teacher', 'adminStaff']} />}>
           <Route element={<AppLayout />}>
@@ -117,7 +126,8 @@ export default function App() {
 
         <Route path="/" element={<HomeRedirect />} />
         <Route path="*" element={<NotFound />} />
-      </Routes>
+        </Routes>
+      </Suspense>
     </>
   );
 }

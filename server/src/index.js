@@ -5,13 +5,19 @@ import { connectDB } from './config/db.js';
 import { initializeRealtime } from './realtime.js';
 
 async function start() {
-  await connectDB();
-
   const server = createServer(app);
   initializeRealtime(server);
-  server.listen(env.port, () => {
-    console.log(`[api] Kosowe running on http://localhost:${env.port} (${env.nodeEnv})`);
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(env.port, () => {
+      server.removeListener('error', reject);
+      resolve();
+    });
   });
+  console.log(`[api] Kosowe listening on http://localhost:${env.port} (${env.nodeEnv})`);
+
+  await connectDB();
+  console.log('[api] Kosowe is ready to accept API requests');
 
   const shutdown = async (signal) => {
     console.log(`[api] ${signal} received — shutting down`);

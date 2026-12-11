@@ -9,6 +9,7 @@ import { webhook } from './controllers/billing.controller.js';
 import { auditLogger } from './middleware/audit.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 import { ApiError } from './utils/api.js';
+import { isDatabaseReady } from './config/db.js';
 
 const app = express();
 
@@ -87,6 +88,14 @@ app.get('/', (_req, res) => {
     version: '1.0.0',
     docs: 'See README.md for the API overview.',
     health: '/api/health',
+  });
+});
+
+app.use('/api', (req, res, next) => {
+  if (isDatabaseReady()) return next();
+  return res.status(503).json({
+    message: 'Kosowe is starting up. Please retry in a few seconds.',
+    code: 'DATABASE_UNAVAILABLE',
   });
 });
 

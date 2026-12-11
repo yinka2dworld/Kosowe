@@ -31,6 +31,20 @@ export default defineConfig(({ command, mode }) => {
   }
 
   return {
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return undefined;
+            if (id.includes('recharts') || id.includes('victory-vendor')) return 'charts';
+            if (id.includes('@tanstack')) return 'query';
+            if (id.includes('lucide-react')) return 'icons';
+            if (id.includes('axios') || id.includes('socket.io')) return 'network';
+            return undefined;
+          },
+        },
+      },
+    },
     plugins: [
       react(),
       tailwindcss(),
