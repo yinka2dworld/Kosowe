@@ -18,9 +18,11 @@ function getExpoHost() {
  * https://api.kosowe.ng/api
  */
 function inferBaseUrl() {
-  const configured =
-    String(process.env.EXPO_PUBLIC_API_URL || '').trim() ||
-    String(Constants.expoConfig?.extra?.apiUrl || '').trim();
+  const configured = __DEV__
+    ? String(process.env.EXPO_PUBLIC_API_URL || '').trim() ||
+      String(Constants.expoConfig?.extra?.apiUrl || '').trim()
+    : String(Constants.expoConfig?.extra?.apiUrl || '').trim() ||
+      String(process.env.EXPO_PUBLIC_API_URL || '').trim();
 
   if (configured) {
     const apiUrl = configured.replace(/\/+$/, '');

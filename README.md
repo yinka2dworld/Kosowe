@@ -59,7 +59,7 @@ accounts.
 2. **Web on Netlify:** connect the repository; `netlify.toml` selects `web/`, builds with
    `npm ci && npm run build`, and provides SPA routing and response security headers. Set
    `VITE_API_URL` in Netlify's production environment to a valid HTTPS API URL ending in
-   `/api`. You can create the Netlify site first to get its final site origin; the static
+   `/api` (for this project: `https://kosowe-server.onrender.com/api`). You can create the Netlify site first to get its final site origin; the static
    build does not call the API.
 3. **API on Render:** create a Blueprint deployment from this repository. Render uses
    `server/` and its Dockerfile. Set the prompted variables: `MONGODB_URI`, `CLIENT_URL`,
@@ -79,8 +79,9 @@ accounts.
    Cloud Console. Never put the client secret in a client app.
 5. **Mobile release:** the app is already linked to the EAS project in `mobile/app.json`.
    Set `EXPO_PUBLIC_API_URL` in the EAS `preview` and `production` environments to the
-   corresponding HTTPS API URL ending in `/api`. The app intentionally fails a production
-   build if this value is missing or invalid. Configure Apple/Google store signing and
+   corresponding HTTPS API URL ending in `/api` (for this project:
+   `https://kosowe-server.onrender.com/api`). Do not use `localhost` in a production build.
+   The app intentionally fails a production build if this value is missing or invalid. Configure Apple/Google store signing and
    APNs/FCM push credentials before releasing. Build with
    `npx eas-cli@latest build --profile production --platform all`.
 

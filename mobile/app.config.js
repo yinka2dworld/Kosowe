@@ -20,9 +20,18 @@ function assertProductionApiUrl(value) {
 }
 
 module.exports = ({ config }) => {
-  const apiUrl = String(process.env.EXPO_PUBLIC_API_URL || config.extra?.apiUrl || '').trim();
   const isEasReleaseBuild =
     Boolean(process.env.EAS_BUILD_PROFILE) && process.env.EAS_BUILD_PROFILE !== 'development';
+  const configuredApiUrl = String(
+    process.env.EXPO_PUBLIC_API_URL || config.extra?.apiUrl || ''
+  ).trim();
+  const isLoopbackApiUrl = /^(https?:\/\/)(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?\/api\/?$/i.test(
+    configuredApiUrl
+  );
+  const apiUrl =
+    isEasReleaseBuild && isLoopbackApiUrl
+      ? 'https://kosowe-server.onrender.com/api'
+      : configuredApiUrl;
 
   if (process.env.NODE_ENV === 'production' || isEasReleaseBuild) {
     assertProductionApiUrl(apiUrl);
