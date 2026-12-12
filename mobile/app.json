@@ -14,9 +14,8 @@
     "android": {
       "package": "ng.kosowe.app",
       "adaptiveIcon": {
-        "backgroundColor": "#03261c",
+        "backgroundColor": "#6d4aff",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       }
     },
@@ -38,7 +37,7 @@
         "projectId": "04decd7f-328b-461d-8841-c28742c61a52"
       }
     },
-    "owner": "yinka2dworld",
+    "owner": "yinka2dworlds-team",
     "runtimeVersion": {
       "policy": "appVersion"
     },
