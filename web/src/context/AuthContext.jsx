@@ -6,7 +6,6 @@ import {
   getStoredSession,
   saveSession,
 } from '../lib/session.js';
-import { disableWebPush } from '../lib/webPush.js';
 
 const AuthContext = createContext(null);
 
@@ -139,10 +138,6 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(() => {
     const refreshToken = session.refreshToken;
-    const accessToken = getAccessToken();
-    void disableWebPush({ accessToken }).catch((error) => {
-      console.warn('[notifications] Could not unregister this browser:', error.message);
-    });
     if (refreshToken) {
       void api.post('/auth/logout', { refreshToken }).catch(() => {
         // Local logout still succeeds if the server is unreachable.

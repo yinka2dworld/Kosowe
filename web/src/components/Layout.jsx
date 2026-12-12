@@ -5,7 +5,6 @@ import {
   CalendarCheck2,
   ClipboardList,
   CreditCard,
-  BellRing,
   LayoutDashboard,
   LogOut,
   Megaphone,
@@ -24,7 +23,6 @@ import { API_BASE_URL } from '../lib/config.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getAccessToken } from '../lib/session.js';
 import { playAnnouncementSound } from '../lib/notificationSound.js';
-import { disableWebPush, enableWebPush } from '../lib/webPush.js';
 import { cn, formatDate } from '../lib/utils.js';
 import { Avatar, ProgressBar } from './ui.jsx';
 import { Logo, LogoMark } from './Brand.jsx';
@@ -94,7 +92,6 @@ const officeGroups = [
 
 function Sidebar({ open, onClose }) {
   const { user, school, logout, trialDays } = useAuth();
-  const [notificationsEnabled, setNotificationsEnabled] = useState(false);
   const navigate = useNavigate();
   const groups =
     user?.role === 'teacher'
@@ -116,41 +113,6 @@ function Sidebar({ open, onClose }) {
     : hasAccess
       ? `Renews ${formatDate(sub?.currentPeriodEnd)}`
       : 'Renew to keep making changes';
-
-  useEffect(() => {
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
-    navigator.serviceWorker.ready
-      .then((registration) => registration.pushManager.getSubscription())
-      .then((subscription) => setNotificationsEnabled(Boolean(subscription)))
-      .catch((error) => console.error('[notifications] Could not inspect browser subscription:', error));
-  }, []);
-
-  async function handleToggleNotifications() {
-    try {
-      if (notificationsEnabled) {
-        await disableWebPush();
-        setNotificationsEnabled(false);
-        toast.success('Background announcements are disabled on this browser.');
-      } else {
-        await enableWebPush();
-        setNotificationsEnabled(true);
-        toast.success('Background announcements are enabled on this browser.');
-      }
-    } catch (error) {
-      if (notificationsEnabled) {
-        navigator.serviceWorker.ready
-          .then((registration) => registration.pushManager.getSubscription())
-          .then((subscription) => setNotificationsEnabled(Boolean(subscription)))
-          .catch((stateError) => {
-            console.error(
-              '[notifications] Could not refresh browser subscription state:',
-              stateError
-            );
-          });
-      }
-      toast.error(error.message || 'Could not update background notifications.');
-    }
-  }
 
   async function handleLogout() {
     await logout();
@@ -278,17 +240,6 @@ function Sidebar({ open, onClose }) {
               <span aria-hidden="true">→</span>
             </NavLink>
           ) : null}
-        </div>
-
-        <div className="relative border-t border-white/10 px-4 pt-3">
-          <button
-            type="button"
-            onClick={handleToggleNotifications}
-            className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-[11px] font-semibold text-white/65 transition hover:bg-white/10 hover:text-white"
-          >
-            <BellRing className="h-4 w-4 text-brand-200" />
-            {notificationsEnabled ? 'Disable background notifications' : 'Enable background notifications'}
-          </button>
         </div>
 
         <div className="relative flex items-center gap-2.5 px-4 py-3.5">

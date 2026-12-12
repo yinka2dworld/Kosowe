@@ -51,26 +51,6 @@ router.get('/auth/me', requireAuth, auth.me);
 router.patch('/auth/password', requireAuth, auth.changePassword);
 
 // ---------- Notifications ----------
-router.get(
-  '/notifications/config',
-  requireAuth,
-  schoolStaff,
-  subscriptionGuard,
-  notifications.getNotificationConfig
-);
-router.post(
-  '/notifications/web',
-  requireAuth,
-  schoolStaff,
-  subscriptionGuard,
-  notifications.registerWebPush
-);
-router.post(
-  '/notifications/web/unregister',
-  requireAuth,
-  schoolStaff,
-  notifications.unregisterWebPush
-);
 router.post(
   '/notifications/mobile',
   requireAuth,

@@ -1,11 +1,8 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { createRequire } from 'node:module';
 import { after, test } from 'node:test';
 
 const clientOrigin = 'https://kosowe.example';
-const require = createRequire(import.meta.url);
-const { publicKey, privateKey } = require('web-push').generateVAPIDKeys();
 
 Object.assign(process.env, {
   NODE_ENV: 'production',
@@ -19,9 +16,6 @@ Object.assign(process.env, {
   JWT_REFRESH_SECRET: 'local-integration-test-refresh-secret',
   PAYSTACK_SECRET_KEY: 'sk_live_local_integration_test',
   PAYSTACK_PUBLIC_KEY: 'pk_live_local_integration_test',
-  WEB_PUSH_PUBLIC_KEY: publicKey,
-  WEB_PUSH_PRIVATE_KEY: privateKey,
-  WEB_PUSH_SUBJECT: 'mailto:test@example.com',
 });
 
 const { default: app } = await import('./app.js');

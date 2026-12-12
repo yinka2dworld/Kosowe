@@ -64,7 +64,7 @@ accounts.
 3. **API on Render:** create a Blueprint deployment from this repository. Render uses
    `server/` and its Dockerfile. Set the prompted variables: `MONGODB_URI`, `CLIENT_URL`,
    `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, matching live `PAYSTACK_SECRET_KEY` and
-   `PAYSTACK_PUBLIC_KEY`, and all three `WEB_PUSH_*` values. Generate two different JWT
+   `PAYSTACK_PUBLIC_KEY`, and the mobile Expo push configuration. Generate two different JWT
    secrets of at least 32 random bytes with
    `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"`.
    Set `CLIENT_URL` to the exact Netlify HTTPS origin(s), comma-separated if you use a custom
@@ -101,8 +101,8 @@ accounts.
 
 The API health check is `/api/health`. Keep the Render, Netlify, MongoDB, Google, Paystack,
 and EAS credentials in their respective provider secret/environment settings, not in source
-control. Run the CI checks and verify sign-in, billing, browser push, and native push in
-staging before switching real users to production.
+control. Run the CI checks and verify sign-in, billing, and native push in staging before
+switching real users to production.
 
 Subscription checkout uses Paystack only; there is no simulated or alternate subscription payment path. Set both Paystack keys from the same mode. Test keys are for non-production verification and do not charge real money. Production startup requires matching live keys, and subscription checkout is disabled if Paystack is not configured. Keep the secret key only in the API environment.
 
@@ -127,9 +127,9 @@ Existing password accounts are never silently linked to a Google account by emai
 
 ### Real-time and background announcements
 
-Announcements update immediately in signed-in web and mobile sessions over an authenticated, school-scoped Socket.IO connection. Audiences are limited to all school users, teachers, or a selected class; student and parent accounts are not supported. The mobile app shows an in-app alert for real-time foreground announcements. Registered native devices can also receive foreground and background push alerts with the device's default sound. The web app plays a short sound after browser interaction, and its push worker suppresses the OS alert while a Kosowe page is visible to avoid duplicate foreground notifications.
+Announcements update immediately in signed-in web and mobile sessions over an authenticated, school-scoped Socket.IO connection. The web app plays a short sound after browser interaction. Browser background push notifications are not supported.
 
-For browser background notifications, configure all three API variables above. Generate a VAPID pair with `npx web-push generate-vapid-keys`, keep the private key only on the API server, and use an HTTPS `WEB_PUSH_SUBJECT` (`mailto:` or HTTPS URL). Production API startup fails if these values are missing. Users must select **Enable background notifications** in the web app and grant browser permission. Browser push requires HTTPS (localhost is supported for development) and a browser that supports Push API.
+The mobile app shows an in-app alert for real-time foreground announcements. Registered native devices can also receive foreground and background push alerts with the device's default sound.
 
 For native background notifications:
 
@@ -137,7 +137,7 @@ For native background notifications:
 2. Configure Android FCM and Apple Push Notification service credentials for that EAS project using `eas credentials`, then rebuild the app with EAS. The `expo-notifications` config plugin and Android `announcements` channel are already included.
 3. Use an EAS development or production build to verify remote push. Expo Go is not a production push environment.
 
-The API stores device subscriptions by authenticated user and school, sends announcement pushes only to recipients of the announcement, removes expired subscriptions, and unregisters a device on sign-out. Web push and Expo push delivery depend on the respective deployment credentials; Socket.IO updates work independently.
+The API stores mobile device subscriptions by authenticated user and school, sends Expo announcement pushes only to recipients of the announcement, removes expired subscriptions, and unregisters a device on sign-out. Socket.IO updates work independently.
 
 ### 2. Web app
 

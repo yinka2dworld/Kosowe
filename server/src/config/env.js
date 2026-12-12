@@ -1,25 +1,18 @@
 import dotenv from 'dotenv';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
 import { TRIAL_DAYS } from '../utils/plans.js';
 
-dotenv.config();
+// Resolve the local environment file from the server package rather than from
+// the shell's current directory. This keeps `node server/src/index.js` and
+// VS Code launches from the repository root working consistently.
+dotenv.config({
+  path: resolve(dirname(fileURLToPath(import.meta.url)), '../../.env'),
+});
 
 const isProd = process.env.NODE_ENV === 'production';
 const paystackSecretKey = process.env.PAYSTACK_SECRET_KEY || '';
 const paystackPublicKey = process.env.PAYSTACK_PUBLIC_KEY || '';
-const webPushPublicKey = process.env.WEB_PUSH_PUBLIC_KEY || '';
-const webPushPrivateKey = process.env.WEB_PUSH_PRIVATE_KEY || '';
-const webPushSubject = process.env.WEB_PUSH_SUBJECT || '';
-
-if (Boolean(webPushPublicKey) !== Boolean(webPushPrivateKey) ||
-    Boolean(webPushPublicKey) !== Boolean(webPushSubject)) {
-  throw new Error(
-    'Set WEB_PUSH_PUBLIC_KEY, WEB_PUSH_PRIVATE_KEY and WEB_PUSH_SUBJECT together, or leave all unset.'
-  );
-}
-if (webPushSubject && !/^mailto:.+|^https:\/\/.+/.test(webPushSubject)) {
-  throw new Error('WEB_PUSH_SUBJECT must be a mailto: address or HTTPS URL.');
-}
-
 function getPaystackKeyMode(secretKey, publicKey) {
   if (!secretKey && !publicKey) return null;
   if (!secretKey || !publicKey) {
@@ -95,10 +88,6 @@ const env = {
   paystackSecretKey,
   paystackPublicKey,
   paystackKeyMode,
-  webPushPublicKey,
-  webPushPrivateKey,
-  webPushSubject,
-  webPushEnabled: Boolean(webPushPublicKey),
 };
 
 if (isProd) {
@@ -147,11 +136,6 @@ if (isProd) {
   }
   if (paystackKeyMode !== 'live') {
     throw new Error('Paystack test keys cannot be used when NODE_ENV=production.');
-  }
-  if (!env.webPushEnabled) {
-    throw new Error(
-      'Set WEB_PUSH_PUBLIC_KEY, WEB_PUSH_PRIVATE_KEY and WEB_PUSH_SUBJECT for production push notifications.'
-    );
   }
 } else if (Boolean(env.googleClientId) !== Boolean(env.googleClientSecret)) {
   console.warn(

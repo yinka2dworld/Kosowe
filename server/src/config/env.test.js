@@ -15,9 +15,6 @@ const productionEnv = {
   JWT_REFRESH_SECRET: 'b'.repeat(48),
   PAYSTACK_SECRET_KEY: 'sk_live_local_test',
   PAYSTACK_PUBLIC_KEY: 'pk_live_local_test',
-  WEB_PUSH_PUBLIC_KEY: 'local-test-public',
-  WEB_PUSH_PRIVATE_KEY: 'local-test-private',
-  WEB_PUSH_SUBJECT: 'mailto:test@example.com',
 };
 
 function loadProductionConfig(overrides = {}) {

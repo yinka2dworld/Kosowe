@@ -1,18 +1,5 @@
-import { createRequire } from 'node:module';
 import { NotificationSubscription, SchoolClass, Staff, User } from '../models/index.js';
-import env from '../config/env.js';
 import { announcementRecipientFilter } from '../utils/announcements.js';
-
-const require = createRequire(import.meta.url);
-const webPush = require('web-push');
-
-if (env.webPushEnabled) {
-  webPush.setVapidDetails(
-    env.webPushSubject,
-    env.webPushPublicKey,
-    env.webPushPrivateKey
-  );
-}
 
 async function getAnnouncementRecipients(announcement, authorId) {
   let classUserIds = [];
@@ -41,32 +28,6 @@ async function getAnnouncementRecipients(announcement, authorId) {
     classUserIds,
   });
   return User.find(recipientFilter).distinct('_id');
-}
-
-async function sendWebPush(subscriptions, payload) {
-  const expiredIds = [];
-  const results = await Promise.allSettled(
-    subscriptions.map(async (record) => {
-      const subscription = {
-        endpoint: record.endpoint,
-        keys: record.keys,
-      };
-      try {
-        await webPush.sendNotification(subscription, JSON.stringify(payload));
-      } catch (error) {
-        if (error.statusCode === 404 || error.statusCode === 410) {
-          expiredIds.push(record._id);
-          return;
-        }
-        throw error;
-      }
-    })
-  );
-  if (expiredIds.length) {
-    await NotificationSubscription.deleteMany({ _id: { $in: expiredIds } });
-  }
-  const failures = results.filter((result) => result.status === 'rejected').length;
-  if (failures) console.error(`[push] Web Push failed for ${failures} subscription(s).`);
 }
 
 async function sendExpoPush(subscriptions, payload) {
@@ -129,12 +90,8 @@ export async function sendAnnouncementPush(announcement, authorId) {
         : announcement.body,
     url: '/announcements',
   };
-  const webSubscriptions = subscriptions.filter((record) => record.platform === 'web');
   const expoSubscriptions = subscriptions.filter((record) => record.platform === 'expo');
   const deliveries = [];
-  if (env.webPushEnabled && webSubscriptions.length) {
-    deliveries.push(sendWebPush(webSubscriptions, payload));
-  }
   if (expoSubscriptions.length) deliveries.push(sendExpoPush(expoSubscriptions, payload));
   await Promise.all(deliveries);
 }
