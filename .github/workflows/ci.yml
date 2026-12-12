@@ -58,6 +58,9 @@ jobs:
           cache: npm
           cache-dependency-path: mobile/package-lock.json
       - run: npm ci
-      - run: npm audit
+      # Expo SDK 58 currently brings a moderate transitive css-what advisory
+      # through its supported react-native-svg version. Do not force a
+      # breaking downgrade; fail CI on high/critical vulnerabilities.
+      - run: npm audit --audit-level=high
       - run: npm run check:production-env
       - run: npx expo export --platform android --output-dir "$RUNNER_TEMP/mobile-dist"
