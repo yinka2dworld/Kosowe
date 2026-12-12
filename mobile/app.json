@@ -9,12 +9,15 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "ng.kosowe.app"
+      "bundleIdentifier": "ng.kosowe.app",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "ng.kosowe.app",
       "adaptiveIcon": {
-        "backgroundColor": "#6d4aff",
+        "backgroundColor": "#46395f",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       }
