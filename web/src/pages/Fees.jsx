@@ -437,7 +437,7 @@ function InvoiceCreateModal({ open, onClose, bootstrap }) {
           </div>
           <div className="mt-3 flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3">
             <span className="text-[12px] font-semibold text-slate-500">Invoice total</span>
-            <span className="text-lg font-extrabold text-slate-900">{formatCurrency(total)}</span>
+            <span className="text-lg font-display font-bold text-slate-900">{formatCurrency(total)}</span>
           </div>
         </section>
       </form>
@@ -699,7 +699,7 @@ function InvoiceDetailModal({ invoiceId, onClose, onRecordPayment, onVoid, onDel
                     <td className="text-[12px] font-bold uppercase tracking-wide text-slate-500">
                       Total
                     </td>
-                    <td className="text-right text-[14px] font-extrabold text-slate-900">
+                    <td className="text-right text-[14px] font-display font-bold text-slate-900">
                       {formatCurrency(invoice.total)}
                     </td>
                   </tr>
@@ -711,7 +711,7 @@ function InvoiceDetailModal({ invoiceId, onClose, onRecordPayment, onVoid, onDel
                   </tr>
                   <tr>
                     <td className="text-[12px] font-semibold text-rose-700">Balance</td>
-                    <td className="text-right text-[13px] font-extrabold text-rose-700">
+                    <td className="text-right text-[13px] font-display font-bold text-rose-700">
                       {formatCurrency(balance)}
                     </td>
                   </tr>
@@ -958,7 +958,7 @@ export default function Fees() {
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-[13px] font-semibold text-slate-500">Collection progress</p>
-              <p className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">
+              <p className="mt-2 text-2xl font-display font-bold tracking-tight text-slate-900">
                 {summary?.collectionRate || 0}%
               </p>
               <p className="mt-1 text-xs text-slate-500">

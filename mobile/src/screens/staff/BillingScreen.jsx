@@ -31,7 +31,9 @@ import {
   money,
   statusLabel,
 } from '../../lib/format';
-import { colors, fonts, radius } from '../../theme';
+import { colors, fonts, radius, createThemedStyles } from '../../theme';
+
+import { useTheme } from '../../context/ThemeContext';
 
 const paymentTones = {
   success: 'success',
@@ -52,7 +54,8 @@ function planLabel(plan) {
 }
 
 export default function BillingScreen() {
-  const { school, setSchool, refreshMe } = useAuth();
+  useTheme();
+  const { school, setSchool, refreshMe, trialDays, trialTerms, trialSessions } = useAuth();
   const { show } = useToast();
   const queryClient = useQueryClient();
   const [period, setPeriod] = useState('termly');
@@ -85,10 +88,12 @@ export default function BillingScreen() {
       0,
       Math.min(
         100,
-        ((subscription.trialDaysLeft || 0) / (subscription.trialDurationDays || 365)) * 100
+        ((subscription.trialDaysLeft || 0) /
+          (subscription.trialDurationDays || trialDays || 270)) *
+          100
       )
     );
-  }, [subscription]);
+  }, [subscription, trialDays]);
 
   const periodProgress = useMemo(() => {
     if (!subscription?.currentPeriodEnd) return 0;
@@ -111,7 +116,7 @@ export default function BillingScreen() {
       show(response.message || 'Subscription activated.', 'success');
     } catch (error) {
       show(
-        `${getErrorMessage(error)} If you paid successfully, reopen Billing and contact support with reference ${reference}.`,
+        `${getErrorMessage(error)} If you paid successfully, reopen Billing and contact RainIO Technologies Limited support with reference ${reference}.`,
         'error'
       );
     } finally {
@@ -129,7 +134,7 @@ export default function BillingScreen() {
 
       await WebBrowser.openBrowserAsync(response.authorizationUrl, {
         presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET,
-        toolbarColor: colors.brand950,
+        toolbarColor: colors.chalk,
         controlsColor: colors.white,
       });
       await verify(response.reference);
@@ -145,7 +150,7 @@ export default function BillingScreen() {
     subscription?.status === 'trialing'
       ? `${subscription.trialDaysLeft || 0} day${
           subscription.trialDaysLeft === 1 ? '' : 's'
-        } left in trial`
+        } left in your ${trialSessions}-session (${trialTerms}-term) free trial`
       : subscription?.hasAccess
         ? `${subscription.periodDaysLeft || 0} day${
             subscription.periodDaysLeft === 1 ? '' : 's'
@@ -211,6 +216,13 @@ export default function BillingScreen() {
                   {data.successfulPayments === 1 ? '' : 's'}
                 </Text>
               </View>
+              {subscription?.status === 'trialing' ? (
+                <Text style={styles.trialNote}>
+                  Free trial: {trialSessions} full session
+                  {trialSessions === 1 ? '' : 's'} ({trialTerms} terms,{' '}
+                  {subscription.trialDurationDays || trialDays} days) · all modules unlocked
+                </Text>
+              ) : null}
             </View>
           </Card>
 
@@ -379,13 +391,17 @@ export default function BillingScreen() {
               />
             </Card>
           )}
+
+          <Text style={styles.footer}>
+            Kosowe by RainIO Technologies Limited · Payments secured by Paystack
+          </Text>
         </>
       ) : null}
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   flex: { flex: 1 },
   current: { overflow: 'hidden' },
   currentTop: {
@@ -393,17 +409,17 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 10,
     padding: 16,
-    backgroundColor: colors.brand950,
+    backgroundColor: colors.chalk,
   },
   currentEyebrow: {
     fontFamily: fonts.bold,
     fontSize: 8,
     letterSpacing: 1.2,
-    color: 'rgba(216,239,226,0.5)',
+    color: 'rgba(216,239,226,0.55)',
   },
   currentPlan: {
     marginTop: 4,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.display, fontWeight: '700',
     fontSize: 21,
     letterSpacing: -0.5,
     color: colors.white,
@@ -425,12 +441,19 @@ const styles = StyleSheet.create({
     marginTop: 9,
   },
   currentMetaLabel: { fontFamily: fonts.regular, fontSize: 9, color: colors.muted },
+  trialNote: {
+    marginTop: 9,
+    fontFamily: fonts.medium,
+    fontSize: 9.5,
+    lineHeight: 14,
+    color: colors.brand700,
+  },
   planList: { gap: 10, marginTop: 12 },
   planCard: { padding: 15 },
-  planPopular: { borderColor: colors.brand300, backgroundColor: '#fbfefc' },
+  planPopular: { borderColor: colors.brand400, backgroundColor: colors.brand50 },
   planHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   planTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
-  planName: { fontFamily: fonts.extrabold, fontSize: 17, color: colors.text },
+  planName: { fontFamily: fonts.display, fontWeight: '700', fontSize: 17, color: colors.text },
   planTagline: {
     marginTop: 2,
     fontFamily: fonts.regular,
@@ -439,7 +462,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
   planPriceBlock: { alignItems: 'flex-end' },
-  planPrice: { fontFamily: fonts.extrabold, fontSize: 18, letterSpacing: -0.4, color: colors.text },
+  planPrice: { fontFamily: fonts.display, fontWeight: '700', fontSize: 18, letterSpacing: -0.4, color: colors.text },
   planPeriod: { fontFamily: fonts.regular, fontSize: 8.5, color: colors.subtle },
   featureList: { marginTop: 11, gap: 6 },
   featureRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 7 },
@@ -482,4 +505,12 @@ const styles = StyleSheet.create({
   },
   historyRight: { alignItems: 'flex-end', gap: 4 },
   historyAmount: { fontFamily: fonts.bold, fontSize: 11.5, color: colors.text },
-});
+  footer: {
+    marginTop: 20,
+    textAlign: 'center',
+    fontFamily: fonts.regular,
+    fontSize: 9,
+    lineHeight: 14,
+    color: colors.subtle,
+  },
+}));

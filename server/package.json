@@ -3,12 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Kosowe API \u2014 Express + Mongoose",
+  "description": "Kosowe API — Express + Mongoose (by RainIO Technologies Limited)",
   "main": "src/index.js",
   "scripts": {
-    "dev": "node init && nodemon src/index.js",
-    "dev:memory": "node init && node scripts/dev-memory.js",
-    "start": "node init && node src/index.js",
+    "dev": "nodemon src/index.js",
+    "start": "node src/index.js",
     "test": "node --test"
   },
   "dependencies": {

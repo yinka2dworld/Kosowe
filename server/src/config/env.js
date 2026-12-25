@@ -1,7 +1,7 @@
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { TRIAL_DAYS } from '../utils/plans.js';
+import { TRIAL_DAYS, TRIAL_SESSIONS, TRIAL_TERMS } from '../utils/plans.js';
 
 // Resolve the local environment file from the server package rather than from
 // the shell's current directory. This keeps `node server/src/index.js` and
@@ -78,6 +78,8 @@ const env = {
   /** Public origin of this API, used to build OAuth callback URLs behind proxies. */
   publicApiUrl: process.env.API_PUBLIC_URL || '',
   trialDays: TRIAL_DAYS,
+  trialTerms: TRIAL_TERMS,
+  trialSessions: TRIAL_SESSIONS,
   googleClientId: process.env.GOOGLE_CLIENT_ID || '',
   googleClientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
   googleRedirectUri: process.env.GOOGLE_REDIRECT_URI || '',

@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from './UI';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { requestGoogleLoginCode } from '../lib/googleAuth';
-import { fonts } from '../theme';
+import { fonts, createThemedStyles } from '../theme';
 
 export function GoogleAuthButton({
   mode = 'signin',
@@ -60,7 +60,7 @@ export function GoogleAuthButton({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   setupHint: {
     marginTop: 8,
     fontFamily: fonts.regular,
@@ -68,4 +68,4 @@ const styles = StyleSheet.create({
     lineHeight: 15,
     textAlign: 'center',
   },
-});
+}));

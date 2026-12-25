@@ -345,7 +345,7 @@ function AcademicSettingsForm() {
         <div
           className={cn(
             'mt-2 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold',
-            total === 100 ? 'bg-violet-50 text-violet-700' : 'bg-rose-50 text-rose-700'
+            total === 100 ? 'bg-brand-50 text-brand-700' : 'bg-rose-50 text-rose-700'
           )}
         >
           {total === 100 ? <Check className="h-3.5 w-3.5" /> : null}

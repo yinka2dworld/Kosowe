@@ -13,7 +13,7 @@ import {
 import { ApiError, asyncHandler } from '../utils/api.js';
 import { assertCanEnterScores, assertCanManageClass } from '../utils/access.js';
 import { getAcademicContext } from '../utils/context.js';
-import { averageOf, descriptorFor, gradeResult } from '../utils/grading.js';
+import { averageOf, descriptorFor, findGradeRow, gradeResult } from '../utils/grading.js';
 import { objectId } from '../utils/validation.js';
 import { studentSummary } from '../utils/presenters.js';
 import { countMissingResultPairs } from '../utils/result-completeness.js';
@@ -158,9 +158,7 @@ export async function buildStudentReport({
   const attendance = attendanceSummary(attendanceRecords);
 
   const gradingScale = school?.settings?.gradingScale || [];
-  const averageGradeRow = gradingScale.find(
-    (row) => average >= row.min && average <= row.max
-  );
+  const averageGradeRow = findGradeRow(gradingScale, average);
 
   return {
     student: {
@@ -393,12 +391,18 @@ export const publishResults = asyncHandler(async (req, res) => {
 
 export const unpublishResults = asyncHandler(async (req, res) => {
   const data = publishSchema.parse(req.body);
+  const { klass, subject } = await assertClassAndSubject(
+    req.user.school,
+    data.classId,
+    data.subjectId
+  );
+  const term = await resolveTerm(req.user.school, data.termId);
   const outcome = await Result.updateMany(
     {
       school: req.user.school,
-      class: data.classId,
-      subject: data.subjectId,
-      term: data.termId,
+      class: klass._id,
+      subject: subject._id,
+      term: term._id,
     },
     { $set: { status: 'draft' } }
   );
@@ -406,6 +410,15 @@ export const unpublishResults = asyncHandler(async (req, res) => {
 });
 
 export const getReport = asyncHandler(async (req, res) => {
+  if (req.user.role !== 'admin') {
+    const student = await Student.findOne({
+      _id: req.params.studentId,
+      school: req.user.school,
+    }).select('class');
+    if (!student) throw new ApiError(404, 'Student not found.');
+    await assertCanManageClass(req.user, student.class);
+  }
+
   const report = await buildStudentReport({
     schoolId: req.user.school,
     studentId: req.params.studentId,
@@ -539,9 +552,7 @@ export const getClassReport = asyncHandler(async (req, res) => {
     const id = String(student._id);
     const results = resultsByStudent.get(id) || [];
     const average = averageOf(results.map((result) => result.total));
-    const averageGrade = gradingScale.find(
-      (row) => average >= row.min && average <= row.max
-    );
+    const averageGrade = findGradeRow(gradingScale, average);
 
     return {
       student: {

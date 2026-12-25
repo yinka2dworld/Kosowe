@@ -1,6 +1,16 @@
 import { DEFAULT_GRADING_SCALE } from '../models/common.js';
 import { ApiError } from './api.js';
 
+/** Find the grading row for a score, gracefully handling fractional scores. */
+export function findGradeRow(scale = [], score = 0) {
+  if (!scale.length) return null;
+  const exact = scale.find((entry) => score >= entry.min && score <= entry.max);
+  if (exact) return exact;
+  const sorted = [...scale].sort((a, b) => a.min - b.min);
+  const below = sorted.filter((entry) => entry.min <= score);
+  return below.length ? below[below.length - 1] : sorted[0];
+}
+
 /**
  * Compute total + grade for a result.
  * School settings control the maximum obtainable marks per assessment.
@@ -23,10 +33,7 @@ export function gradeResult({ scores = {}, settings = {}, scale } = {}) {
   if (exam > examMax) throw new ApiError(400, `Exam score cannot exceed ${examMax}.`);
 
   const total = Math.round((ca1 + ca2 + exam) * 100) / 100;
-  const row =
-    gradingScale.find((entry) => total >= entry.min && total <= entry.max) ||
-    gradingScale[gradingScale.length - 1] ||
-    {};
+  const row = findGradeRow(gradingScale, total) || {};
 
   return {
     total,
@@ -36,9 +43,19 @@ export function gradeResult({ scores = {}, settings = {}, scale } = {}) {
 }
 
 export function averageOf(values = []) {
-  const valid = values.filter((value) => Number.isFinite(Number(value)) && Number(value) > 0);
+  // Zero is a valid score and must count towards the average.
+  const valid = values.filter(
+    (value) =>
+      value !== null &&
+      value !== undefined &&
+      value !== '' &&
+      Number.isFinite(Number(value)) &&
+      Number(value) >= 0
+  );
   if (!valid.length) return 0;
-  return Math.round((valid.reduce((sum, value) => sum + Number(value), 0) / valid.length) * 100) / 100;
+  return (
+    Math.round((valid.reduce((sum, value) => sum + Number(value), 0) / valid.length) * 100) / 100
+  );
 }
 
 export function descriptorFor(average) {

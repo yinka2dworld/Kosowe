@@ -312,7 +312,7 @@ export default function Attendance() {
                   </span>
                   <div>
                     <p className="text-[11px] font-semibold text-slate-500">{status.label}</p>
-                    <p className="text-xl font-extrabold leading-6 text-slate-900">
+                    <p className="text-xl font-display font-bold leading-6 text-slate-900">
                       {formatNumber(summary[status.value])}
                     </p>
                   </div>

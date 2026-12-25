@@ -62,11 +62,12 @@ export default defineConfig(({ command, mode }) => {
         registerType: 'autoUpdate',
         includeAssets: ['favicon.svg', 'icon.svg'],
         manifest: {
-          name: 'Kosowe — School Management',
+          name: 'Kosowe — School Management by RainIO Technologies Limited',
           short_name: 'Kosowe',
-          description: 'The operating system for modern Nigerian schools.',
-          theme_color: '#594876',
-          background_color: '#faf9fc',
+          description:
+            'The operating system for modern Nigerian schools, built by RainIO Technologies Limited.',
+          theme_color: '#0d211a',
+          background_color: '#f7f3e8',
           display: 'standalone',
           start_url: '/',
           icons: [

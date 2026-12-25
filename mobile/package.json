@@ -1,6 +1,8 @@
 {
   "name": "mobile",
   "version": "1.0.0",
+  "description": "Kosowe school management mobile app by RainIO Technologies Limited",
+  "author": "RainIO Technologies Limited",
   "main": "index.js",
   "packageManager": "npm@10.9.2",
   "dependencies": {

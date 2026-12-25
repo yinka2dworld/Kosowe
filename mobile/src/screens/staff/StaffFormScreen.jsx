@@ -18,7 +18,9 @@ import {
   StackHeader,
 } from '../../components/UI';
 import { formatDateInput, isoDate } from '../../lib/format';
-import { colors, fonts } from '../../theme';
+import { colors, fonts, createThemedStyles } from '../../theme';
+
+import { useTheme } from '../../context/ThemeContext';
 
 const genders = [
   { value: '', label: 'Not specified' },
@@ -68,6 +70,7 @@ function staffToForm(member) {
 }
 
 export default function StaffFormScreen() {
+  useTheme();
   const navigation = useNavigation();
   const route = useRoute();
   const initial = route.params?.staff;
@@ -340,7 +343,7 @@ export default function StaffFormScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   sectionLabel: {
     fontFamily: fonts.bold,
     fontSize: 9.5,
@@ -355,4 +358,4 @@ const styles = StyleSheet.create({
     color: colors.text,
     marginBottom: 6,
   },
-});
+}));

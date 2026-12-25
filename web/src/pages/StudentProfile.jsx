@@ -211,7 +211,7 @@ export default function StudentProfile() {
               />
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-xl font-extrabold tracking-tight">
+                  <h2 className="text-xl font-display font-bold tracking-tight">
                     {student.firstName} {student.middleName} {student.lastName}
                   </h2>
                   <Badge tone={statusTones[student.status] || 'neutral'} dot>
@@ -306,7 +306,7 @@ export default function StudentProfile() {
                     <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                       Attendance
                     </p>
-                    <p className="mt-1 text-xl font-extrabold text-slate-900">
+                    <p className="mt-1 text-xl font-display font-bold text-slate-900">
                       {summary.rate || 0}%
                     </p>
                     <ProgressBar value={summary.rate || 0} className="mt-2 h-1.5" />
@@ -316,7 +316,7 @@ export default function StudentProfile() {
                     <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                       Average score
                     </p>
-                    <p className="mt-1 text-xl font-extrabold text-slate-900">
+                    <p className="mt-1 text-xl font-display font-bold text-slate-900">
                       {results.length
                         ? `${Math.round(results.reduce((sum, row) => sum + row.total, 0) / results.length)}%`
                         : '—'}
@@ -335,7 +335,7 @@ export default function StudentProfile() {
                       </p>
                       <Wallet className="h-4 w-4 text-slate-300" />
                     </div>
-                    <p className="mt-1 text-xl font-extrabold text-slate-900">
+                    <p className="mt-1 text-xl font-display font-bold text-slate-900">
                       {formatCurrency(feeSummary.outstanding)}
                       <span className="ml-1 text-[10px] font-semibold text-slate-400">outstanding</span>
                     </p>
@@ -494,7 +494,7 @@ export default function StudentProfile() {
                             <td className="text-slate-600">{result.scores?.exam ?? 0}</td>
                             <td className="font-bold text-slate-800">{result.total}</td>
                             <td>
-                              <span className="font-extrabold text-brand-800">{result.grade || '—'}</span>
+                              <span className="font-display font-bold text-brand-800">{result.grade || '—'}</span>
                             </td>
                             <td>
                               <Badge tone={result.status === 'published' ? 'success' : 'warning'} dot>

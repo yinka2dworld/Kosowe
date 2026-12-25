@@ -54,10 +54,12 @@ export const listInvoices = asyncHandler(async (req, res) => {
 
   if (req.query.search) {
     const search = new RegExp(escapeRegex(req.query.search.trim()), 'i');
-    const studentIds = await Student.find({
+    const studentFilter = {
       school: req.user.school,
       $or: [{ firstName: search }, { lastName: search }, { admissionNo: search }],
-    }).distinct('_id');
+    };
+    if (req.query.studentId) studentFilter._id = req.query.studentId;
+    const studentIds = await Student.find(studentFilter).distinct('_id');
     query.student = { $in: studentIds };
   }
 
@@ -117,7 +119,7 @@ export const getFeeOverview = asyncHandler(async (req, res) => {
 export const createInvoices = asyncHandler(async (req, res) => {
   const data = createInvoiceSchema.parse(req.body);
   const term = await resolveTerm(req.user.school, data.termId);
-  const total = Math.round(data.items.reduce((sum, item) => sum + item.amount, 0));
+  const total = Math.round(data.items.reduce((sum, item) => sum + item.amount, 0) * 100) / 100;
 
   if (total <= 0) throw new ApiError(400, 'Invoice total must be greater than zero.');
 
@@ -206,23 +208,70 @@ export const recordPayment = asyncHandler(async (req, res) => {
   if (balance <= 0) throw new ApiError(409, 'This invoice is already fully paid.');
 
   const amount = Math.round(data.amount * 100) / 100;
+  if (amount <= 0) throw new ApiError(400, 'Enter a payment amount greater than zero.');
   if (amount > balance) {
     throw new ApiError(400, `Payment exceeds the outstanding balance of ₦${balance.toLocaleString()}.`);
   }
 
-  invoice.payments.push({
+  const payment = {
     amount,
     method: data.method,
     reference: data.reference || '',
     note: data.note || '',
     recordedBy: req.user._id,
     paidAt: data.paidAt || new Date(),
-  });
-  invoice.amountPaid = Math.round((invoice.amountPaid + amount) * 100) / 100;
-  invoice.status = invoice.amountPaid >= invoice.total ? 'paid' : 'partial';
-  await invoice.save();
+  };
 
-  res.json({ invoice, message: 'Payment recorded.' });
+  // Apply the payment atomically so simultaneous requests cannot overwrite
+  // each other or push the invoice past its outstanding balance.
+  const updated = await Invoice.findOneAndUpdate(
+    {
+      _id: invoice._id,
+      school: req.user.school,
+      status: { $ne: 'void' },
+      $expr: {
+        $gte: [
+          { $round: [{ $subtract: ['$total', '$amountPaid'] }, 2] },
+          amount,
+        ],
+      },
+    },
+    { $push: { payments: payment }, $inc: { amountPaid: amount } },
+    { new: true, runValidators: true }
+  );
+
+  if (!updated) {
+    const current = await Invoice.findOne({ _id: req.params.id, school: req.user.school })
+      .select('status total amountPaid');
+    if (!current) throw new ApiError(404, 'Invoice not found.');
+    if (current.status === 'void') throw new ApiError(409, 'This invoice has been voided.');
+    const remaining = Math.max(
+      0,
+      Math.round((current.total - current.amountPaid) * 100) / 100
+    );
+    if (remaining <= 0) throw new ApiError(409, 'This invoice is already fully paid.');
+    throw new ApiError(
+      400,
+      `Payment exceeds the outstanding balance of ₦${remaining.toLocaleString()}.`
+    );
+  }
+
+  await Invoice.updateOne({ _id: updated._id }, [
+    {
+      $set: {
+        status: {
+          $cond: [
+            { $gte: [{ $round: ['$amountPaid', 2] }, '$total'] },
+            'paid',
+            'partial',
+          ],
+        },
+      },
+    },
+  ]);
+  const savedInvoice = await Invoice.findById(updated._id);
+
+  res.json({ invoice: savedInvoice, message: 'Payment recorded.' });
 });
 
 export const voidInvoice = asyncHandler(async (req, res) => {
@@ -232,9 +281,21 @@ export const voidInvoice = asyncHandler(async (req, res) => {
   if (invoice.amountPaid > 0) {
     throw new ApiError(409, 'This invoice has payments attached and cannot be voided.');
   }
-  invoice.status = 'void';
-  await invoice.save();
-  res.json({ invoice, message: 'Invoice voided.' });
+
+  const voided = await Invoice.findOneAndUpdate(
+    { _id: invoice._id, school: req.user.school, status: { $ne: 'void' }, amountPaid: 0 },
+    { $set: { status: 'void' } },
+    { new: true }
+  );
+  if (!voided) {
+    const current = await Invoice.findOne({ _id: req.params.id, school: req.user.school })
+      .select('status amountPaid');
+    if (current?.status === 'void') {
+      return res.json({ invoice: current, message: 'Invoice is already void.' });
+    }
+    throw new ApiError(409, 'This invoice has payments attached and cannot be voided.');
+  }
+  res.json({ invoice: voided, message: 'Invoice voided.' });
 });
 
 export const deleteInvoice = asyncHandler(async (req, res) => {
@@ -243,6 +304,13 @@ export const deleteInvoice = asyncHandler(async (req, res) => {
   if (invoice.amountPaid > 0) {
     throw new ApiError(409, 'Invoices with recorded payments cannot be deleted. Void it instead.');
   }
-  await invoice.deleteOne();
+  const deleted = await Invoice.findOneAndDelete({
+    _id: invoice._id,
+    school: req.user.school,
+    amountPaid: 0,
+  });
+  if (!deleted) {
+    throw new ApiError(409, 'Invoices with recorded payments cannot be deleted. Void it instead.');
+  }
   res.status(204).end();
 });

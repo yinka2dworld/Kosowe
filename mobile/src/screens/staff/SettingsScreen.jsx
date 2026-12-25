@@ -26,7 +26,9 @@ import {
   StackHeader,
 } from '../../components/UI';
 import { termLabel } from '../../lib/format';
-import { colors, fonts, radius } from '../../theme';
+import { colors, fonts, radius, createThemedStyles } from '../../theme';
+
+import { useTheme } from '../../context/ThemeContext';
 
 const schoolTypes = [
   { value: 'nursery', label: 'Nursery' },
@@ -55,6 +57,7 @@ function scaleRow(row = {}) {
 }
 
 export default function SettingsScreen() {
+  useTheme();
   const { setSchool, refreshMe } = useAuth();
   const { run, pending } = useAction();
   const { show } = useToast();
@@ -482,7 +485,7 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   tripleRow: { flexDirection: 'row', gap: 8 },
   tripleField: { flex: 1 },
   hint: {
@@ -528,8 +531,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dayChipActive: { backgroundColor: colors.brand700, borderColor: colors.brand700 },
+  dayChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   dayText: { fontFamily: fonts.semibold, fontSize: 11, color: colors.muted },
   dayTextActive: { color: colors.white, fontFamily: fonts.bold },
   pressed: { opacity: 0.82 },
-});
+}));

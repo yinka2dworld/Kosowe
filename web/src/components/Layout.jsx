@@ -92,6 +92,11 @@ const officeGroups = [
 
 function Sidebar({ open, onClose }) {
   const { user, school, logout, trialDays } = useAuth();
+  const sub = school?.subscription;
+  const isTrial = sub?.status === 'trialing' && sub?.hasAccess;
+  const hasAccess = sub?.hasAccess;
+  const trialTerms = sub?.trialTerms ?? 3;
+  const trialSessions = sub?.trialSessions ?? 1;
   const navigate = useNavigate();
   const groups =
     user?.role === 'teacher'
@@ -99,17 +104,16 @@ function Sidebar({ open, onClose }) {
       : user?.role === 'adminStaff'
         ? officeGroups
         : adminGroups;
-  const sub = school?.subscription;
-  const isTrial = sub?.status === 'trialing' && sub?.hasAccess;
-  const hasAccess = sub?.hasAccess;
 
   const planTitle = isTrial
-    ? 'Free trial'
+    ? `Free trial · ${trialSessions} session${trialSessions === 1 ? '' : 's'}`
     : hasAccess
       ? `${sub?.plan === 'scale' ? 'Scale' : 'Growth'} plan`
       : 'Subscription expired';
   const planDetail = isTrial
-    ? `${sub?.trialDaysLeft ?? 0} days left`
+    ? `${trialTerms} term${trialTerms === 1 ? '' : 's'} · ${sub?.trialDaysLeft ?? 0} day${
+        (sub?.trialDaysLeft ?? 0) === 1 ? '' : 's'
+      } left`
     : hasAccess
       ? `Renews ${formatDate(sub?.currentPeriodEnd)}`
       : 'Renew to keep making changes';
@@ -132,11 +136,11 @@ function Sidebar({ open, onClose }) {
 
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col bg-brand-950 text-white transition-transform duration-200 lg:translate-x-0',
+          'chalk-panel fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col text-white transition-transform duration-200 lg:translate-x-0',
           open ? 'translate-x-0' : '-translate-x-full'
         )}
       >
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(145,125,170,0.2),transparent_55%)]" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-400 via-amber-300/70 to-transparent" />
 
         <div className="relative flex items-center justify-between px-5 pb-2 pt-5">
           <NavLink to={user?.role === 'adminStaff' ? '/fees' : '/dashboard'} onClick={onClose}>
@@ -210,8 +214,8 @@ function Sidebar({ open, onClose }) {
           <div className="flex items-center justify-between gap-2">
             <p className="text-[11px] font-semibold text-white/90">{planTitle}</p>
             {hasAccess ? (
-              <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-violet-300/80">
-                <span className="h-1 w-1 rounded-full bg-violet-300" /> Active
+              <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-amber-300/90">
+                <span className="h-1 w-1 rounded-full bg-amber-300" /> Active
               </span>
             ) : (
               <span className="text-[9px] font-bold uppercase tracking-wider text-rose-300">
@@ -356,7 +360,7 @@ export function AppLayout() {
         <div className="flex items-center gap-2">
           <LogoMark className="h-8 w-8" />
           <div className="leading-tight">
-            <p className="text-sm font-extrabold text-slate-900">Kosowe</p>
+            <p className="font-display text-[17px] font-bold text-brand-950">Kosowe</p>
             <p className="max-w-[150px] truncate text-[10px] text-slate-500">{school?.name}</p>
           </div>
         </div>
@@ -390,6 +394,14 @@ export function AppLayout() {
             <Outlet />
           )}
         </div>
+        <footer className="mx-auto flex max-w-[1500px] flex-col gap-1 px-4 pb-7 text-center text-[10.5px] leading-4 text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <span>
+            © {new Date().getFullYear()} Kosowe · A product of RainIO Technologies Limited
+          </span>
+          <span className="font-medium text-slate-400/80">
+            {school?.motto || 'The operating system for modern Nigerian schools'}
+          </span>
+        </footer>
       </main>
     </div>
   );

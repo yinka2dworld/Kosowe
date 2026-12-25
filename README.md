@@ -1,6 +1,6 @@
 # Kosowe
 
-Kosowe is a multi-tenant school management platform for Nigerian schools. It combines a MERN API, a web app, and a React Native (Expo) app for school admins, teachers, and administrative staff.
+**Kosowe** is a multi-tenant school management platform for Nigerian schools, built and operated by **RainIO Technologies Limited**. It combines a MERN API, a web app, and a React Native (Expo) app for school admins, teachers, and administrative staff.
 
 ```
 server/  Express + Mongoose API (tenants, auth, academics, finance, billing)
@@ -44,7 +44,7 @@ The API is available at `http://localhost:5000/api`. The server image excludes e
 files and runs as the non-root `node` user; MongoDB runs separately and is not included in
 the image.
 
-Copy `server/.env.example` to `server/.env` for local development. Do not commit `.env` files.
+Copy `server/.env.example` (provided by RainIO Technologies Limited) to `server/.env` for local development. Do not commit `.env` files.
 
 ## Production deployment
 
@@ -190,7 +190,7 @@ Plans are defined in `server/src/utils/plans.js`:
 - **Growth** — up to 500 students: ₦7,500/term or ₦20,250/year.
 - **Scale** — unlimited students: ₦15,000/term or ₦40,500/year.
 
-New schools get a fixed 365-day free trial. The API checks trial and paid-period expiry on every protected operation. After expiry, school data access is blocked for web, mobile, and realtime sessions; authentication and billing remain available so school admins can renew. Subscription checkout is Paystack-only: when configured, checkout returns an authorization URL, the client opens it in the browser, and payment is verified server-side. Without Paystack keys, checkout is unavailable; production startup requires matching live keys. Payment history and successful totals come from `/api/billing`.
+New schools get a **one-session (three-term) free trial** — one full academic session of **270 days** — so a school can run a complete Nigerian school year before choosing a plan. A term is 90 days and a yearly billing period is 365 days; legacy trial accounts keep their original computed duration. The API checks trial and paid-period expiry on every protected operation. After expiry, school data access is blocked for web, mobile, and realtime sessions; authentication and billing remain available so school admins can renew. Subscription checkout is Paystack-only: when configured, checkout returns an authorization URL, the client opens it in the browser, and payment is verified server-side. Without Paystack keys, checkout is unavailable; production startup requires matching live keys. Payment history and successful totals come from `/api/billing`.
 
 ## API overview
 
@@ -199,7 +199,7 @@ Authentication uses short-lived access tokens and rotating refresh tokens:
 - `POST /api/auth/register-school`, `POST /api/auth/login`
 - `POST /api/auth/refresh`, `POST /api/auth/logout`
 - `GET /api/auth/me`, `PATCH /api/auth/password`
-- `GET /api/auth/config` exposes public auth capabilities (including whether Google is configured)
+- `GET /api/auth/config` exposes public auth capabilities (including whether Google is configured, plus `trialDays: 270`, `trialTerms: 3`, `trialSessions: 1`)
 - `POST /api/auth/google` verifies a Google ID token from the web app
 - `GET /api/auth/google/start` and `GET /api/auth/google/callback` run the browser OAuth flow for mobile; the start request needs `returnTo` and a per-attempt `appState`
 - `POST /api/auth/google/exchange` takes `{ code, appState }` and turns the mobile OAuth hand-off into API tokens; the code is single-use and expires after two minutes
@@ -216,6 +216,7 @@ Key mobile-facing endpoints:
 
 ## Project notes
 
+- **Brand**: Kosowe is a product of RainIO Technologies Limited. Support and billing correspondence should reference RainIO Technologies Limited.
 - **Web**: React Router with role guards, TanStack Query, Tailwind CSS v4, Recharts, PWA manifest.
 - **Results**: Teachers can print/save a combined class PDF after all student-subject results are published; administrators can include drafts. Individual student reports remain available.
 - **Mobile**: React Navigation (native stack + role-specific bottom tabs), TanStack Query, Expo SecureStore for tokens, native UI kit, report-card PDF sharing/printing, Paystack browser checkout.
@@ -242,3 +243,7 @@ npx expo export --platform android
 `check:production-env` fails if the production API URL is missing or invalid. Release EAS
 builds perform the same validation. The export catches missing modules and syntax errors
 without needing a device; run both checks after changing navigation or adding screens.
+
+---
+
+© RainIO Technologies Limited. Kosowe is a product of RainIO Technologies Limited.

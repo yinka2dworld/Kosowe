@@ -8,7 +8,7 @@ import { Button, Field, Input } from '../components/ui.jsx';
 import { getErrorMessage } from '../lib/api.js';
 
 export default function Login() {
-  const { login, loginWithGoogle, google, trialDays } = useAuth();
+  const { login, loginWithGoogle, google, trialSessions, trialTerms } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [form, setForm] = useState({ email: '', password: '' });
@@ -52,10 +52,11 @@ export default function Login() {
   return (
     <AuthShell>
       <div className="mb-8">
-        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-700">
+        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-700">
+          <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-400" />
           Welcome back
         </p>
-        <h2 className="mt-2 text-[30px] font-extrabold tracking-tight text-slate-900">
+        <h2 className="mt-2 font-display text-[33px] font-bold leading-tight tracking-tight text-brand-950">
           Sign in to your school
         </h2>
         <p className="mt-2 text-sm leading-6 text-slate-500">
@@ -141,7 +142,7 @@ export default function Login() {
       <p className="mt-7 text-center text-[13px] text-slate-500">
         New to Kosowe?{' '}
         <Link to="/register" className="font-bold text-brand-700 hover:text-brand-800">
-          Start your {trialDays}-day free trial
+          Start your {trialSessions}-session ({trialTerms}-term) free trial
         </Link>
       </p>
     </AuthShell>

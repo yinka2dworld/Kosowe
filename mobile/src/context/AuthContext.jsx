@@ -24,6 +24,8 @@ const emptyState = {
 export function AuthProvider({ children }) {
   const [state, setState] = useState(emptyState);
   const [google, setGoogle] = useState({ enabled: false, redirectUri: '' });
+  // Defaults mirror the API: one full session (three terms, 270 days) free.
+  const [trial, setTrial] = useState({ days: 270, terms: 3, sessions: 1 });
 
   useEffect(() => {
     let active = true;
@@ -31,10 +33,19 @@ export function AuthProvider({ children }) {
     api
       .get('/auth/config')
       .then((data) => {
-        if (active) {
-          setGoogle({
-            enabled: Boolean(data?.google?.enabled),
-            redirectUri: data?.google?.redirectUri || '',
+        if (!active) return;
+        setGoogle({
+          enabled: Boolean(data?.google?.enabled),
+          redirectUri: data?.google?.redirectUri || '',
+        });
+        const days = Number(data?.trialDays);
+        if (days > 0) {
+          const terms = Number(data?.trialTerms);
+          const sessions = Number(data?.trialSessions);
+          setTrial({
+            days,
+            terms: terms > 0 ? terms : Math.max(1, Math.round(days / 90)),
+            sessions: sessions > 0 ? sessions : 1,
           });
         }
       })
@@ -205,6 +216,9 @@ export function AuthProvider({ children }) {
       value={{
         ...state,
         google,
+        trialDays: trial.days,
+        trialTerms: trial.terms,
+        trialSessions: trial.sessions,
         login,
         register,
         completeGoogleLogin,

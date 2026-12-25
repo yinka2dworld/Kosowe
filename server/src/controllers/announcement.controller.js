@@ -1,6 +1,10 @@
 import { Announcement, SchoolClass, Staff } from '../models/index.js';
 import { ApiError, asyncHandler, escapeRegex } from '../utils/api.js';
-import { announcementQuerySchema, announcementSchema } from '../utils/announcements.js';
+import {
+  announcementQuerySchema,
+  announcementSchema,
+  announcementUpdateSchema,
+} from '../utils/announcements.js';
 import {
   emitAnnouncementChange,
   emitAnnouncementNotification,
@@ -50,9 +54,7 @@ export const listAnnouncements = asyncHandler(async (req, res) => {
 export const createAnnouncement = asyncHandler(async (req, res) => {
   const data = announcementSchema.parse(req.body);
   if (data.audience === 'class') {
-    if (!data.classId) throw new ApiError(400, 'Select the class for this announcement.');
-    const klass = await SchoolClass.exists({ _id: data.classId, school: req.user.school });
-    if (!klass) throw new ApiError(400, 'Selected class does not exist.');
+    await resolveAnnouncementClass(req.user.school, data.classId);
   }
 
   const announcement = await Announcement.create({
@@ -84,28 +86,46 @@ export const createAnnouncement = asyncHandler(async (req, res) => {
   res.status(201).json({ announcement, message: 'Announcement published.' });
 });
 
+function assertCanManageAnnouncement(user, announcement) {
+  if (user.role === 'admin') return;
+  if (user.role !== 'adminStaff' || String(announcement.author) !== String(user._id)) {
+    throw new ApiError(403, 'You can only manage announcements you created.');
+  }
+}
+
+async function resolveAnnouncementClass(schoolId, classId) {
+  if (!classId) throw new ApiError(400, 'Select the class for this announcement.');
+  const klass = await SchoolClass.exists({ _id: classId, school: schoolId });
+  if (!klass) throw new ApiError(400, 'Selected class does not exist.');
+}
+
 export const updateAnnouncement = asyncHandler(async (req, res) => {
-  const data = announcementSchema.partial().parse(req.body);
+  const data = announcementUpdateSchema.parse(req.body);
   const announcement = await Announcement.findOne({
     _id: req.params.id,
     school: req.user.school,
   });
   if (!announcement) throw new ApiError(404, 'Announcement not found.');
+  assertCanManageAnnouncement(req.user, announcement);
+
+  const nextAudience = data.audience ?? announcement.audience;
+  const hasClassChange = data.classId !== undefined;
+  const nextClassId = hasClassChange ? data.classId || null : announcement.class;
+
+  if (nextAudience === 'class') {
+    await resolveAnnouncementClass(req.user.school, nextClassId);
+  }
 
   if (data.title) announcement.title = data.title;
   if (data.body) announcement.body = data.body;
   if (data.pinned !== undefined) announcement.pinned = data.pinned;
-  if (data.audience) {
-    announcement.audience = data.audience;
-    if (data.audience === 'class') {
-      if (!data.classId) throw new ApiError(400, 'Select the class for this announcement.');
-      const klass = await SchoolClass.exists({ _id: data.classId, school: req.user.school });
-      if (!klass) throw new ApiError(400, 'Selected class does not exist.');
-      announcement.class = data.classId;
-    } else {
-      announcement.class = undefined;
-    }
+  if (data.audience) announcement.audience = data.audience;
+  if (nextAudience === 'class') {
+    if (hasClassChange || !announcement.class) announcement.class = nextClassId;
+  } else if (data.audience || hasClassChange) {
+    announcement.class = undefined;
   }
+
   await announcement.save();
   await announcement.populate([
     { path: 'author', select: 'firstName lastName role' },
@@ -119,11 +139,13 @@ export const updateAnnouncement = asyncHandler(async (req, res) => {
 });
 
 export const deleteAnnouncement = asyncHandler(async (req, res) => {
-  const outcome = await Announcement.deleteOne({
+  const announcement = await Announcement.findOne({
     _id: req.params.id,
     school: req.user.school,
   });
-  if (!outcome.deletedCount) throw new ApiError(404, 'Announcement not found.');
+  if (!announcement) throw new ApiError(404, 'Announcement not found.');
+  assertCanManageAnnouncement(req.user, announcement);
+  await announcement.deleteOne();
   emitAnnouncementChange({
     schoolId: req.user.school,
     kind: 'deleted',

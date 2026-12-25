@@ -6,7 +6,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "ng.kosowe.app",
@@ -17,7 +17,7 @@
     "android": {
       "package": "ng.kosowe.app",
       "adaptiveIcon": {
-        "backgroundColor": "#46395f",
+        "backgroundColor": "#0d211a",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       }
@@ -29,7 +29,7 @@
       [
         "expo-notifications",
         {
-          "color": "#594876",
+          "color": "#22503c",
           "defaultChannel": "announcements"
         }
       ]

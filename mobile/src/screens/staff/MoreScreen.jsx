@@ -11,8 +11,9 @@ import {
   SectionHeader,
   ToggleRow,
 } from '../../components/UI';
+import { Logo } from '../../components/Brand';
 import { fullName, statusLabel, termLabel } from '../../lib/format';
-import { colors, fonts } from '../../theme';
+import { colors, fonts, radius, createThemedStyles } from '../../theme';
 import { useTheme } from '../../context/ThemeContext';
 
 function MenuGroup({ title, subtitle, items }) {
@@ -54,7 +55,7 @@ function MenuGroup({ title, subtitle, items }) {
 
 export default function MoreScreen() {
   const navigation = useNavigation();
-  const { user, school, current } = useAuth();
+  const { user, school, current, trialTerms, trialSessions } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const isAdmin = user?.role === 'admin';
   const isOfficeStaff = user?.role === 'adminStaff';
@@ -110,7 +111,9 @@ export default function MoreScreen() {
           title: 'Billing & subscription',
           subtitle: `${statusLabel(school?.subscription?.plan)} plan · ${
             school?.subscription?.status === 'trialing'
-              ? `${school?.subscription?.trialDaysLeft || 0} trial days left`
+              ? `${trialSessions}-session (${trialTerms}-term) free trial · ${
+                  school?.subscription?.trialDaysLeft || 0
+                } days left`
               : statusLabel(school?.subscription?.status)
           }`,
           icon: 'card-outline',
@@ -180,18 +183,31 @@ export default function MoreScreen() {
         />
       ) : null}
 
+      <Card style={styles.aboutCard}>
+        <View style={styles.aboutRow}>
+          <Logo size={32} />
+          <Badge toneName="neutral" style={styles.versionBadge}>
+            v1.0.0
+          </Badge>
+        </View>
+        <Text style={styles.aboutText}>
+          Kosowe is a product of RainIO Technologies Limited — school management for modern
+          Nigerian nursery, primary and secondary schools.
+        </Text>
+      </Card>
+
       <Text style={styles.footer}>
-        Kosowe · School management for modern Nigerian schools
+        © {new Date().getFullYear()} RainIO Technologies Limited
       </Text>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   flex: { flex: 1 },
   profileCard: {
-    backgroundColor: colors.brand950,
-    borderColor: colors.brand900,
+    backgroundColor: colors.chalk,
+    borderColor: colors.chalkMid,
     padding: 0,
     overflow: 'hidden',
   },
@@ -203,7 +219,7 @@ const styles = StyleSheet.create({
     padding: 15,
   },
   profileName: {
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.display, fontWeight: '700',
     fontSize: 16,
     color: colors.white,
     letterSpacing: -0.2,
@@ -253,11 +269,27 @@ const styles = StyleSheet.create({
     lineHeight: 14,
     color: colors.muted,
   },
+  aboutCard: { marginTop: 22, padding: 15, borderRadius: radius.lg },
+  aboutRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  versionBadge: { alignSelf: 'center' },
+  aboutText: {
+    marginTop: 12,
+    fontFamily: fonts.regular,
+    fontSize: 10.5,
+    lineHeight: 17,
+    color: colors.muted,
+  },
   footer: {
-    marginTop: 24,
+    marginTop: 16,
+    marginBottom: 4,
     fontFamily: fonts.medium,
     fontSize: 9,
     textAlign: 'center',
     color: colors.subtle,
   },
-});
+}));

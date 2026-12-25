@@ -134,8 +134,10 @@ export const createStudent = asyncHandler(async (req, res) => {
   let student;
   for (let attempt = 0; attempt < 5; attempt += 1) {
     try {
-      if (!admissionNo) admissionNo = await generateAdmissionNo(req.user.school);
-      student = await Student.create({ ...payload, admissionNo });
+      // Regenerate on retry so a concurrent admission with the same generated
+      // number does not keep colliding.
+      const candidateNo = admissionNo || (await generateAdmissionNo(req.user.school));
+      student = await Student.create({ ...payload, admissionNo: candidateNo });
       break;
     } catch (error) {
       if (error?.code === 11000 && !data.admissionNo && attempt < 4) continue;
@@ -393,6 +395,7 @@ export const createStaff = asyncHandler(async (req, res) => {
     email: data.email,
     phone: data.phone || '',
     role: data.role,
+    status: data.status || 'active',
   });
   await user.setPassword(data.password);
 
@@ -438,41 +441,26 @@ export const updateStaff = asyncHandler(async (req, res) => {
   const user = await User.findOne({ _id: staff.user, school: req.user.school });
   if (!user) throw new ApiError(404, 'Linked user account not found.');
 
+  const nextRole = data.role || user.role;
+
+  // Validate everything that can fail before mutating and saving either record.
   if (data.email && data.email !== user.email) {
     if (await User.exists({ email: data.email, _id: { $ne: user._id } })) {
       throw new ApiError(409, 'An account with this email already exists.');
     }
-    user.email = data.email;
   }
-  if (data.firstName) user.firstName = data.firstName;
-  if (data.lastName) user.lastName = data.lastName;
-  if (data.phone !== undefined) user.phone = data.phone;
-  if (data.status) {
-    staff.status = data.status;
-    user.status = data.status === 'active' ? 'active' : 'inactive';
-  }
-  if (data.role) {
-    if (data.role === 'adminStaff' && user.role === 'teacher') {
-      const formClasses = await SchoolClass.find({
-        school: req.user.school,
-        formTeacher: staff._id,
-      }).select('name');
-      if (formClasses.length) {
-        throw new ApiError(
-          409,
-          `Reassign this staff member as form teacher first: ${formClasses.map((klass) => klass.name).join(', ')}.`
-        );
-      }
-    }
-    user.role = data.role;
-    if (data.role === 'adminStaff') {
-      staff.classes = [];
-      staff.subjects = [];
+  if (data.role === 'adminStaff' && user.role === 'teacher') {
+    const formClasses = await SchoolClass.find({
+      school: req.user.school,
+      formTeacher: staff._id,
+    }).select('name');
+    if (formClasses.length) {
+      throw new ApiError(
+        409,
+        `Reassign this staff member as form teacher first: ${formClasses.map((klass) => klass.name).join(', ')}.`
+      );
     }
   }
-  if (data.password) await user.setPassword(data.password);
-  await user.save();
-
   if (data.staffNo !== undefined && data.staffNo) {
     if (
       await Staff.exists({
@@ -483,20 +471,45 @@ export const updateStaff = asyncHandler(async (req, res) => {
     ) {
       throw new ApiError(409, 'This staff number is already in use.');
     }
-    staff.staffNo = data.staffNo;
   }
+  let assignments = null;
+  if (
+    nextRole === 'teacher' &&
+    (data.classIds !== undefined || data.subjectIds !== undefined)
+  ) {
+    assignments = await validateStaffAssignments(
+      req.user.school,
+      data.classIds ?? staff.classes.map(String),
+      data.subjectIds ?? staff.subjects.map(String)
+    );
+  }
+
+  if (data.email && data.email !== user.email) user.email = data.email;
+  if (data.firstName) user.firstName = data.firstName;
+  if (data.lastName) user.lastName = data.lastName;
+  if (data.phone !== undefined) user.phone = data.phone;
+  if (data.status) {
+    staff.status = data.status;
+    user.status = data.status === 'active' ? 'active' : 'inactive';
+  }
+  if (data.role) {
+    user.role = data.role;
+    if (data.role === 'adminStaff') {
+      staff.classes = [];
+      staff.subjects = [];
+    }
+  }
+  if (data.password) await user.setPassword(data.password);
+  await user.save();
+
+  if (data.staffNo !== undefined && data.staffNo) staff.staffNo = data.staffNo;
   if (data.designation !== undefined) staff.designation = data.designation;
   if (data.department !== undefined) staff.department = data.department;
   if (data.qualification !== undefined) staff.qualification = data.qualification;
   if (data.gender) staff.gender = data.gender;
   if (data.dateJoined) staff.dateJoined = data.dateJoined;
   if (data.address !== undefined) staff.address = data.address;
-  if (user.role === 'teacher' && (data.classIds !== undefined || data.subjectIds !== undefined)) {
-    const assignments = await validateStaffAssignments(
-      req.user.school,
-      data.classIds ?? staff.classes.map(String),
-      data.subjectIds ?? staff.subjects.map(String)
-    );
+  if (assignments) {
     staff.classes = assignments.classes;
     staff.subjects = assignments.subjects;
   }

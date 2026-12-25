@@ -21,7 +21,9 @@ import {
   StackHeader,
 } from '../../components/UI';
 import { classLabel, fullName, plural } from '../../lib/format';
-import { colors, fonts, radius } from '../../theme';
+import { colors, fonts, radius, createThemedStyles } from '../../theme';
+
+import { useTheme } from '../../context/ThemeContext';
 
 const statusTones = {
   active: 'success',
@@ -31,6 +33,7 @@ const statusTones = {
 };
 
 export default function StudentsScreen({ embedded = false }) {
+  useTheme();
   const { user } = useAuth();
   const navigation = useNavigation();
   const { classes } = useMyClasses();
@@ -175,7 +178,7 @@ export default function StudentsScreen({ embedded = false }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   root: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1 },
   filters: {
@@ -192,4 +195,4 @@ const styles = StyleSheet.create({
   name: { fontFamily: fonts.bold, fontSize: 13.5, color: colors.text },
   meta: { marginTop: 2, fontFamily: fonts.regular, fontSize: 10.5, color: colors.muted },
   emptyAction: { fontFamily: fonts.bold, fontSize: 12, color: colors.brand700 },
-});
+}));

@@ -19,7 +19,7 @@ export function auditLogger(req, res, next) {
         statusCode: res.statusCode,
         ip: req.ip,
         userAgent: req.get('user-agent')?.slice(0, 300),
-        entity: segments[2],
+        entity: segments[1],
         entityId: req.params?.id,
       }).catch((error) => console.warn('[audit] failed to write log:', error.message));
     });

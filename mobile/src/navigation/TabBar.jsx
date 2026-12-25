@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, fonts, radius, softShadow } from '../theme';
+import { colors, fonts, radius, softShadow, createThemedStyles } from '../theme';
 import { useTheme } from '../context/ThemeContext';
 
 /**
@@ -92,7 +92,7 @@ export function AppTabBar({ state, descriptors, navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   wrapper: {
     paddingHorizontal: 12,
     paddingTop: 7,
@@ -127,4 +127,4 @@ const styles = StyleSheet.create({
   },
   labelActive: { fontFamily: fonts.bold, color: colors.brand800 },
   pressed: { opacity: 0.72 },
-});
+}));

@@ -30,7 +30,9 @@ import {
   ToggleRow,
 } from '../../components/UI';
 import { formatDateTime, fullName, plural, statusLabel } from '../../lib/format';
-import { colors, fonts, radius } from '../../theme';
+import { colors, fonts, radius, createThemedStyles } from '../../theme';
+
+import { useTheme } from '../../context/ThemeContext';
 
 const audienceOptions = [
   { value: 'all', label: 'All staff' },
@@ -166,6 +168,7 @@ function AnnouncementSheet({ visible, onClose, announcement, classes = [] }) {
 }
 
 export default function AnnouncementsScreen() {
+  useTheme();
   const { user } = useAuth();
   const canManage = user?.role === 'admin' || user?.role === 'adminStaff';
   const bootstrap = useBootstrap();
@@ -384,7 +387,7 @@ export default function AnnouncementsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   flex: { flex: 1 },
   countRow: {
     flexDirection: 'row',
@@ -397,7 +400,7 @@ const styles = StyleSheet.create({
   countLabel: { fontFamily: fonts.semibold, fontSize: 10.5, color: colors.subtle },
   list: { marginTop: 10, gap: 8 },
   card: { padding: 14 },
-  cardPinned: { borderColor: '#fde8b5', backgroundColor: '#fffdf7' },
+  cardPinned: { borderColor: colors.warningBorder, backgroundColor: colors.warningSoft },
   cardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   iconWrap: {
     width: 36,
@@ -441,4 +444,4 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   action: { fontFamily: fonts.bold, fontSize: 10.5, color: colors.brand700 },
   bodyInput: { minHeight: 110 },
-});
+}));

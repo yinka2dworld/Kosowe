@@ -60,7 +60,9 @@ function PlanCard({ plan, billingPeriod, periods, subscription, onChoose, loadin
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h2 className="text-lg font-extrabold tracking-tight text-slate-900">{plan.name}</h2>
+            <h2 className="font-display text-xl font-bold tracking-tight text-brand-950">
+              {plan.name}
+            </h2>
             <p className="mt-1 text-[12px] leading-5 text-slate-500">{plan.tagline}</p>
           </div>
           {isCurrent ? (
@@ -71,7 +73,7 @@ function PlanCard({ plan, billingPeriod, periods, subscription, onChoose, loadin
         </div>
 
         <div className="mt-5 flex items-end gap-1.5">
-          <span className="text-[30px] font-extrabold tracking-tight text-slate-900">
+          <span className="font-display text-[32px] font-bold tracking-tight text-brand-950">
             {formatCurrency(price)}
           </span>
           <span className="pb-1 text-[12px] font-medium text-slate-500">
@@ -118,7 +120,7 @@ function PlanCard({ plan, billingPeriod, periods, subscription, onChoose, loadin
 }
 
 export default function Billing() {
-  const { school, setSchool, refreshMe, trialDays } = useAuth();
+  const { school, setSchool, refreshMe, trialDays, trialTerms, trialSessions } = useAuth();
   const queryClient = useQueryClient();
   const [billingPeriod, setBillingPeriod] = useState('termly');
   const [checkingOut, setCheckingOut] = useState('');
@@ -189,6 +191,9 @@ export default function Billing() {
     );
   }
 
+  const totalTrialDays = subscription?.trialDurationDays || trialDays;
+  const totalTrialTerms = subscription?.trialTerms || trialTerms;
+  const totalTrialSessions = subscription?.trialSessions || trialSessions;
   const detailRows = [
     {
       label: isTrial ? 'Trial ends' : isActive ? 'Renews on' : 'Expired on',
@@ -207,7 +212,7 @@ export default function Billing() {
       <PageHeader
         eyebrow="Account & billing"
         title="Subscription"
-        description={`Your ${trialDays}-day trial includes everything. Choose a plan when you are ready to keep full access.`}
+        description={`Your ${totalTrialSessions}-session (${totalTrialTerms}-term, ${totalTrialDays}-day) free trial includes everything. Choose a plan when you are ready to keep full access.`}
         actions={
           <Badge tone={subscriptionTones[expired ? 'expired' : subscription?.status] || 'neutral'} dot>
             {expired ? 'Access paused' : subscription?.label || 'Trial'}
@@ -216,29 +221,36 @@ export default function Billing() {
       />
 
       <Card className="relative mb-5 overflow-hidden">
-        <div className="relative bg-brand-950 px-5 py-6 text-white sm:px-7">
+        <div className="chalk-panel relative px-5 py-6 text-white sm:px-7">
           <div className="pointer-events-none absolute inset-0 auth-pattern opacity-40" />
           <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full bg-brand-500/25 blur-3xl" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-400 via-amber-300/70 to-transparent" />
           <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-white/10 px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.14em] text-brand-100">
-                  {isTrial ? 'Free trial' : isActive ? 'Paid subscription' : 'Subscription ended'}
+                <span className="rounded-full bg-amber-300/15 px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.14em] text-amber-200">
+                  {isTrial
+                    ? `Free trial · ${totalTrialSessions} session${
+                        totalTrialSessions === 1 ? '' : 's'
+                      } (${totalTrialTerms} terms)`
+                    : isActive
+                      ? 'Paid subscription'
+                      : 'Subscription ended'}
                 </span>
                 <span className="text-[11px] text-white/45">
                   {subscription?.plan === 'scale' ? 'Scale plan' : 'Growth plan'}
                 </span>
               </div>
-              <h2 className="mt-2.5 text-xl font-extrabold tracking-tight sm:text-2xl">
+              <h2 className="mt-2.5 font-display text-2xl font-bold tracking-tight sm:text-[27px]">
                 {isTrial
                   ? `${subscription.trialDaysLeft} day${subscription.trialDaysLeft === 1 ? '' : 's'} left in your free trial`
                   : isActive
                     ? `Your ${subscription?.plan === 'scale' ? 'Scale' : 'Growth'} plan is active`
                     : 'Your subscription needs attention'}
               </h2>
-              <p className="mt-1 max-w-xl text-[12.5px] leading-5 text-brand-100/65">
+              <p className="mt-1 max-w-xl text-[12.5px] leading-5 text-brand-100/70">
                 {isTrial
-                  ? `All features are unlocked until ${formatDate(subscription.trialEndsAt)}. Choose a plan below before then to avoid interruption.`
+                  ? `Your ${totalTrialSessions}-session (${totalTrialTerms}-term) trial unlocks every feature until ${formatDate(subscription.trialEndsAt)}. Choose a plan below before then to avoid interruption.`
                   : isActive
                     ? `You have unrestricted access until ${formatDate(subscription.currentPeriodEnd)}. Renew any time to extend.`
                     : 'Access to your school data and features is paused. Renew below to restore full access.'}
@@ -248,17 +260,14 @@ export default function Billing() {
                   <ProgressBar
                     value={Math.min(
                       100,
-                      ((subscription.trialDaysLeft || 0) /
-                        (subscription.trialDurationDays || trialDays)) *
-                        100
+                      ((subscription.trialDaysLeft || 0) / totalTrialDays) * 100
                     )}
                     className="h-1.5 w-40 bg-white/10 sm:w-56"
                     barClassName="bg-amber-400"
                   />
-                  <span className="text-[10px] font-semibold text-white/40">
-                    {(subscription.trialDurationDays || trialDays) -
-                      (subscription.trialDaysLeft || 0)}{' '}
-                    of {subscription.trialDurationDays || trialDays} days used
+                  <span className="text-[10px] font-semibold text-white/45">
+                    {totalTrialDays - (subscription.trialDaysLeft || 0)} of {totalTrialDays} days
+                    used
                   </span>
                 </div>
               ) : null}
@@ -291,7 +300,7 @@ export default function Billing() {
           className={`mb-5 flex items-start gap-2.5 rounded-xl border px-4 py-3 text-[12px] leading-5 ${
             data?.paystackMode === 'test'
               ? 'border-amber-200 bg-amber-50 text-amber-800'
-              : 'border-violet-100 bg-violet-50/70 text-violet-800'
+              : 'border-brand-100 bg-brand-50/70 text-brand-800'
           }`}
         >
           {data?.paystackMode === 'test' ? (
@@ -317,7 +326,9 @@ export default function Billing() {
 
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-base font-extrabold tracking-tight text-slate-900">Choose your plan</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight text-brand-950">
+            Choose your plan
+          </h2>
           <p className="mt-0.5 text-[12px] text-slate-500">
             Both plans include the full Kosowe platform for your whole school.
           </p>
@@ -433,8 +444,8 @@ export default function Billing() {
 
       <p className="mt-4 flex items-start gap-1.5 text-[11px] leading-5 text-slate-400">
         <Zap className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-        Need a formal invoice or a custom plan for a school group? Contact Kosowe support and we will
-        set it up.
+        Need a formal invoice or a custom plan for a school group? Contact RainIO Technologies
+        Limited support and we will set it up.
       </p>
 
     </div>

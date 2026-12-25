@@ -9,6 +9,14 @@ export const announcementSchema = z.object({
   pinned: z.boolean().optional(),
 });
 
+export const announcementUpdateSchema = z.object({
+  title: z.string().trim().min(2, 'Enter a title.').max(160).optional(),
+  body: z.string().trim().min(2, 'Enter the announcement body.').max(5000).optional(),
+  audience: z.enum(['all', 'teachers', 'class']).optional(),
+  classId: objectId.optional().nullable().or(z.literal('')),
+  pinned: z.boolean().optional(),
+});
+
 export const announcementQuerySchema = z.object({
   search: z.string().trim().max(120).optional(),
   audience: z.enum(['all', 'teachers', 'class']).optional(),

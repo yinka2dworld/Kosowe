@@ -1,5 +1,5 @@
 import { daysBetween } from './dates.js';
-import { TRIAL_DAYS } from './plans.js';
+import { PLAN_PERIOD_DAYS, TRIAL_DAYS } from './plans.js';
 
 /**
  * A school has access when it is on a live trial or a paid subscription
@@ -51,6 +51,13 @@ export function serializeSchool(school) {
     status: raw.subscription?.status || 'trialing',
     trialEndsAt: raw.subscription?.trialEndsAt || null,
     trialDurationDays,
+    trialTerms: Math.max(1, Math.round(trialDurationDays / PLAN_PERIOD_DAYS.termly)),
+    trialSessions: Math.max(
+      1,
+      Math.round(
+        trialDurationDays / (PLAN_PERIOD_DAYS.termly * 3)
+      )
+    ),
     currentPeriodEnd: raw.subscription?.currentPeriodEnd || null,
     billingPeriod: raw.subscription?.billingPeriod || 'termly',
     startedAt: raw.subscription?.startedAt || null,

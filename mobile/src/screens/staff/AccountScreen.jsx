@@ -29,10 +29,12 @@ import {
   statusLabel,
   termLabel,
 } from '../../lib/format';
-import { colors, fonts, radius } from '../../theme';
+import { colors, fonts, radius, createThemedStyles } from '../../theme';
 import { disableMobilePush, enableMobilePush } from '../../lib/notifications';
 import { getItem } from '../../lib/storage';
 import { useToast } from '../../context/ToastContext';
+
+import { useTheme } from '../../context/ThemeContext';
 
 const roleTones = {
   admin: 'brand',
@@ -118,7 +120,8 @@ function PasswordSheet({ visible, onClose }) {
 }
 
 export default function AccountScreen() {
-  const { user, school, staff, current, refreshMe, logout } = useAuth();
+  useTheme();
+  const { user, school, staff, current, refreshMe, logout, trialTerms, trialSessions } = useAuth();
   const { show } = useToast();
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [notificationsLoading, setNotificationsLoading] = useState(false);
@@ -210,7 +213,9 @@ export default function AccountScreen() {
           label="Subscription"
           value={`${statusLabel(school?.subscription?.plan)} · ${
             school?.subscription?.status === 'trialing'
-              ? `Trial · ${school?.subscription?.trialDaysLeft || 0} days left`
+              ? `${trialSessions}-session (${trialTerms}-term) trial · ${
+                  school?.subscription?.trialDaysLeft || 0
+                } days left`
               : statusLabel(school?.subscription?.status)
           }`}
         />
@@ -279,7 +284,9 @@ export default function AccountScreen() {
         </Button>
       </Card>
 
-      <Text style={styles.version}>Kosowe Mobile · 1.0.0</Text>
+      <Text style={styles.version}>
+        Kosowe Mobile · 1.0.0{'\n'}A product of RainIO Technologies Limited
+      </Text>
 
       <Button
         variant="danger"
@@ -298,7 +305,7 @@ export default function AccountScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   flex: { flex: 1 },
   hero: { overflow: 'hidden' },
   heroInner: {
@@ -306,11 +313,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 14,
     padding: 16,
-    backgroundColor: colors.brand950,
+    backgroundColor: colors.chalk,
   },
   heroAvatar: { borderWidth: 2, borderColor: 'rgba(255,255,255,0.18)' },
   heroName: {
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.display, fontWeight: '700',
     fontSize: 18,
     letterSpacing: -0.3,
     color: colors.white,
@@ -357,17 +364,18 @@ const styles = StyleSheet.create({
     marginTop: 18,
     fontFamily: fonts.medium,
     fontSize: 9,
+    lineHeight: 15,
     letterSpacing: 0.3,
     textAlign: 'center',
     color: colors.subtle,
   },
   formError: {
     borderWidth: 1,
-    borderColor: '#fbd0da',
+    borderColor: colors.dangerBorder,
     backgroundColor: colors.dangerSoft,
     borderRadius: radius.sm,
     padding: 10,
     marginBottom: 12,
   },
   formErrorText: { fontFamily: fonts.medium, fontSize: 11, color: colors.danger },
-});
+}));

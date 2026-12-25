@@ -13,15 +13,13 @@ import { ApiError, asyncHandler } from '../utils/api.js';
 import { getAcademicContext } from '../utils/context.js';
 import { getFeeSummary } from '../services/finance.service.js';
 import { serializeSchool } from '../utils/subscription.js';
-import { startOfDay } from '../utils/dates.js';
+import {
+  dateKey,
+  formatDateInTimeZone,
+  schoolDay,
+  startOfDay,
+} from '../utils/dates.js';
 import { optionalText } from '../utils/validation.js';
-
-function dateKey(date) {
-  const d = new Date(date);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
-    d.getDate()
-  ).padStart(2, '0')}`;
-}
 
 async function buildAdminOverview(req) {
   const schoolId = req.user.school;
@@ -36,8 +34,8 @@ async function buildAdminOverview(req) {
     SchoolClass.find({ school: schoolId }).select('name level order').sort({ order: 1, name: 1 }),
   ]);
 
-  const since = startOfDay(new Date());
-  since.setDate(since.getDate() - 6);
+  const now = new Date();
+  const since = schoolDay(now, -6);
 
   const [enrollmentRows, attendanceDocs, feeSummary, announcements, recentInvoices] =
     await Promise.all([
@@ -69,11 +67,10 @@ async function buildAdminOverview(req) {
 
   const trendMap = new Map();
   for (let index = 6; index >= 0; index -= 1) {
-    const day = startOfDay(new Date());
-    day.setDate(day.getDate() - index);
+    const day = schoolDay(now, -index);
     trendMap.set(dateKey(day), {
       date: day,
-      label: day.toLocaleDateString('en-NG', { weekday: 'short' }),
+      label: formatDateInTimeZone(day, { weekday: 'short' }),
       present: 0,
       total: 0,
       rate: null,
@@ -95,7 +92,7 @@ async function buildAdminOverview(req) {
     rate: entry.total ? Math.round((entry.present / entry.total) * 100) : 0,
   }));
 
-  const todayKey = dateKey(new Date());
+  const todayKey = dateKey(now);
   const today = attendanceTrend.find((entry) => dateKey(entry.date) === todayKey);
   const attendanceTodayRate = today?.rate || 0;
 
@@ -170,7 +167,13 @@ async function buildTeacherOverview(req) {
       class: { $in: classIds },
       date: startOfDay(new Date()),
     }).select('class records'),
-    Announcement.find({ school: schoolId, audience: { $in: ['all', 'teachers'] } })
+    Announcement.find({
+      school: schoolId,
+      $or: [
+        { audience: { $in: ['all', 'teachers'] } },
+        ...(classIds.length ? [{ audience: 'class', class: { $in: classIds } }] : []),
+      ],
+    })
       .populate('author', 'firstName lastName')
       .sort({ pinned: -1, createdAt: -1 })
       .limit(5),
@@ -271,6 +274,44 @@ const updateSchema = z.object({
     .optional(),
 });
 
+function assertValidGradingScale(rows) {
+  const seenGrades = new Set();
+  for (const row of rows) {
+    if (row.min > row.max) {
+      throw new ApiError(400, `Grade ${row.grade}: minimum cannot be greater than maximum.`);
+    }
+    const normalized = row.grade.trim().toUpperCase();
+    if (seenGrades.has(normalized)) {
+      throw new ApiError(400, `Grade ${row.grade} appears more than once.`);
+    }
+    seenGrades.add(normalized);
+  }
+
+  const sorted = [...rows].sort((a, b) => a.min - b.min || a.max - b.max);
+  if (sorted[0].min !== 0) {
+    throw new ApiError(400, 'Grading scale must start at 0%.');
+  }
+  if (sorted[sorted.length - 1].max !== 100) {
+    throw new ApiError(400, 'Grading scale must cover up to 100%.');
+  }
+  for (let index = 1; index < sorted.length; index += 1) {
+    const previous = sorted[index - 1];
+    const current = sorted[index];
+    if (current.min <= previous.max) {
+      throw new ApiError(
+        400,
+        `Grade ${current.grade} overlaps with grade ${previous.grade}.`
+      );
+    }
+    if (current.min > previous.max + 1) {
+      throw new ApiError(
+        400,
+        `Grading scale has a gap between ${previous.max}% and ${current.min}%.`
+      );
+    }
+  }
+}
+
 export const updateSchool = asyncHandler(async (req, res) => {
   const data = updateSchema.parse(req.body);
   const school = req.school;
@@ -292,11 +333,7 @@ export const updateSchool = asyncHandler(async (req, res) => {
       school.settings.attendanceDays = [...new Set(s.attendanceDays)].sort((a, b) => a - b);
     }
     if (s.gradingScale) {
-      for (const row of s.gradingScale) {
-        if (row.min > row.max) {
-          throw new ApiError(400, `Grade ${row.grade}: minimum cannot be greater than maximum.`);
-        }
-      }
+      assertValidGradingScale(s.gradingScale);
       school.settings.gradingScale = s.gradingScale;
     }
   }

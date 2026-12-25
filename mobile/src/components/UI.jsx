@@ -18,7 +18,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
-import { colors, fonts, radius, shadow, softShadow, tone as getTone } from '../theme';
+import { colors, fonts, radius, shadow, softShadow, tone as getTone, createThemedStyles } from '../theme';
 import { useTheme } from '../context/ThemeContext';
 import { initials } from '../lib/format';
 
@@ -179,12 +179,12 @@ export function Button({
 }) {
   const { colors: themeColors } = useTheme();
   const buttonVariants = {
-    primary: { bg: themeColors.brand700, border: themeColors.brand700, text: themeColors.white, spinner: themeColors.white },
-    secondary: { bg: themeColors.card, border: themeColors.borderStrong, text: themeColors.text, spinner: themeColors.brand700 },
-    soft: { bg: themeColors.brand50, border: themeColors.brand100, text: themeColors.brand800, spinner: themeColors.brand700 },
+    primary: { bg: themeColors.primary, border: themeColors.primary, text: themeColors.white, spinner: themeColors.white },
+    secondary: { bg: themeColors.card, border: themeColors.borderStrong, text: themeColors.text, spinner: themeColors.primary },
+    soft: { bg: themeColors.brand50, border: themeColors.brand100, text: themeColors.brand800, spinner: themeColors.primary },
     ghost: { bg: 'transparent', border: 'transparent', text: themeColors.brand600, spinner: themeColors.brand600 },
-    danger: { bg: colors.danger, border: colors.danger, text: colors.white, spinner: colors.white },
-    dark: { bg: themeColors.brand950, border: themeColors.brand950, text: colors.white, spinner: colors.white },
+    danger: { bg: themeColors.danger, border: themeColors.danger, text: themeColors.white, spinner: themeColors.white },
+    dark: { bg: themeColors.chalk, border: themeColors.chalk, text: themeColors.white, spinner: themeColors.white },
   };
   const visual = buttonVariants[variant] || buttonVariants.primary;
   const height = size === 'sm' ? 40 : size === 'lg' ? 54 : 48;
@@ -337,6 +337,7 @@ export function SelectField({
   disabled = false,
   style,
 }) {
+  useTheme();
   const [open, setOpen] = useState(false);
   const selected = options.find((option) => String(option.value) === String(value));
 
@@ -422,6 +423,7 @@ export function MultiSelectField({
   error,
   style,
 }) {
+  useTheme();
   const [open, setOpen] = useState(false);
   const selectedLabels = options
     .filter((option) => values.includes(String(option.value)))
@@ -483,7 +485,7 @@ export function MultiSelectField({
                     <View
                       style={[
                         styles.checkbox,
-                        active && { backgroundColor: colors.brand600, borderColor: colors.brand600 },
+                        active && { backgroundColor: colors.primary, borderColor: colors.primary },
                       ]}
                     >
                       {active ? <Ionicons name="checkmark" size={13} color={colors.white} /> : null}
@@ -609,6 +611,7 @@ export function ProgressBar({ value = 0, color, trackColor, style }) {
 }
 
 export function Avatar({ person, name, uri, size = 44, style }) {
+  useTheme();
   const label = name || (person ? initials(person) : 'K');
   if (uri) {
     return (
@@ -656,13 +659,16 @@ export function LoadingState({ label = 'Loading…', style }) {
 }
 
 export function ErrorState({ message, onRetry, style }) {
+  const { colors: themeColors } = useTheme();
   return (
     <View style={[styles.empty, style]}>
-      <View style={[styles.emptyIcon, { backgroundColor: colors.dangerSoft }]}>
-        <Ionicons name="cloud-offline-outline" size={26} color={colors.danger} />
+      <View style={[styles.emptyIcon, { backgroundColor: themeColors.dangerSoft }]}>
+        <Ionicons name="cloud-offline-outline" size={26} color={themeColors.danger} />
       </View>
-      <Text style={styles.emptyTitle}>Something went wrong</Text>
-      <Text style={styles.emptyDescription}>{message || 'Unable to load this page.'}</Text>
+      <Text style={[styles.emptyTitle, { color: themeColors.text }]}>Something went wrong</Text>
+      <Text style={[styles.emptyDescription, { color: themeColors.muted }]}>
+        {message || 'Unable to load this page.'}
+      </Text>
       {onRetry ? (
         <Button variant="secondary" size="sm" onPress={onRetry} style={{ marginTop: 16 }}>
           Try again
@@ -685,10 +691,12 @@ export function KeyValue({ label, value, style }) {
 }
 
 export function Divider({ style }) {
+  useTheme();
   return <View style={[styles.divider, style]} />;
 }
 
 export function Fab({ onPress, icon = 'add', label, style }) {
+  useTheme();
   return (
     <Pressable
       onPress={onPress}
@@ -763,7 +771,8 @@ export function ToggleRow({ label, description, value, onValueChange, style }) {
 }
 
 export function InfoBanner({ toneName = 'brand', icon = 'information-circle', title, children, style }) {
-  const visual = getTone(toneName);
+  const { tones } = useTheme();
+  const visual = tones[toneName] || tones.brand;
   return (
     <View
       style={[
@@ -786,7 +795,8 @@ export function InfoBanner({ toneName = 'brand', icon = 'information-circle', ti
 }
 
 export function ActionRow({ icon, title, subtitle, onPress, right, toneName = 'brand', style }) {
-  const visual = getTone(toneName);
+  const { colors: themeColors, tones } = useTheme();
+  const visual = tones[toneName] || tones.brand;
   return (
     <Pressable
       onPress={onPress}
@@ -799,14 +809,14 @@ export function ActionRow({ icon, title, subtitle, onPress, right, toneName = 'b
         <Text style={styles.actionTitle}>{title}</Text>
         {subtitle ? <Text style={styles.actionSubtitle}>{subtitle}</Text> : null}
       </View>
-      {right || <Ionicons name="chevron-forward" size={17} color={colors.subtle} />}
+      {right || <Ionicons name="chevron-forward" size={17} color={themeColors.subtle} />}
     </Pressable>
   );
 }
 
 export const ui = { SCREEN_HEIGHT };
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   flex: { flex: 1 },
   screen: { flex: 1, backgroundColor: colors.bg },
   scrollContent: { padding: 16, paddingBottom: 34 },
@@ -841,7 +851,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   stackTitle: {
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.display, fontWeight: '700',
     fontSize: 17,
     color: colors.text,
     letterSpacing: -0.2,
@@ -864,7 +874,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   pageTitle: {
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.display, fontWeight: '700',
     fontSize: 25,
     letterSpacing: -0.7,
     color: colors.text,
@@ -885,7 +895,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   sectionTitle: {
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.display, fontWeight: '700',
     fontSize: 15,
     color: colors.text,
     letterSpacing: -0.2,
@@ -1047,7 +1057,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  segmentActive: { backgroundColor: colors.brand900, borderColor: colors.brand900 },
+  segmentActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   segmentText: { fontFamily: fonts.semibold, fontSize: 11.5, color: colors.muted },
   segmentTextActive: { color: colors.white },
 
@@ -1069,7 +1079,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   statValue: {
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.display, fontWeight: '700',
     fontSize: 20,
     color: colors.text,
     letterSpacing: -0.5,
@@ -1085,7 +1095,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { fontFamily: fonts.extrabold, color: colors.brand800 },
+  avatarText: { fontFamily: fonts.display, fontWeight: '700', color: colors.brand800 },
 
   empty: { alignItems: 'center', justifyContent: 'center', paddingVertical: 34, paddingHorizontal: 16 },
   emptyIcon: {
@@ -1142,12 +1152,12 @@ const styles = StyleSheet.create({
     minWidth: 50,
     paddingHorizontal: 16,
     borderRadius: 25,
-    backgroundColor: colors.brand700,
+    backgroundColor: colors.primary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 7,
-    shadowColor: '#282235',
+    shadowColor: colors.chalk,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.25,
     shadowRadius: 14,
@@ -1158,7 +1168,7 @@ const styles = StyleSheet.create({
   modalRoot: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(3, 38, 28, 0.45)',
+    backgroundColor: colors.overlay,
   },
   backdropPress: { ...StyleSheet.absoluteFillObject },
   sheetAnchor: { width: '100%' },
@@ -1175,7 +1185,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#dedbe4',
+    backgroundColor: colors.borderStrong,
     marginBottom: 6,
   },
   sheetHeader: {
@@ -1187,7 +1197,7 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   sheetTitle: {
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.display, fontWeight: '700',
     fontSize: 17,
     color: colors.text,
     letterSpacing: -0.3,
@@ -1272,4 +1282,4 @@ const styles = StyleSheet.create({
     lineHeight: 15,
     color: colors.muted,
   },
-});
+}));

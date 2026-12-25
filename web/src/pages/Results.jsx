@@ -515,14 +515,14 @@ export default function Results() {
                               />
                             </div>
                           </td>
-                          <td className="text-center text-[13px] font-extrabold text-slate-900">
+                          <td className="text-center text-[13px] font-display font-bold text-slate-900">
                             {row.numeric.total}
                           </td>
                           <td className="text-center">
                             {row.grade ? (
                               <span
                                 className={cn(
-                                  'inline-flex rounded px-1.5 py-0.5 text-[10px] font-extrabold',
+                                  'inline-flex rounded px-1.5 py-0.5 text-[10px] font-display font-bold',
                                   gradeTones[row.grade] || 'bg-slate-100 text-slate-600'
                                 )}
                               >

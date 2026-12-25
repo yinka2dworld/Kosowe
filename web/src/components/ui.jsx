@@ -42,7 +42,7 @@ export function Button({
     <button
       type="button"
       className={cn(
-        'inline-flex shrink-0 items-center justify-center gap-2 rounded-xl font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60',
+        'inline-flex shrink-0 items-center justify-center gap-2 rounded-xl font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60 active:translate-y-px',
         variants[variant] || variants.primary,
         sizes[size] || sizes.md,
         className
@@ -131,13 +131,13 @@ export function Card({ className, children, ...props }) {
 }
 
 const badgeTones = {
-  success: 'bg-violet-50 text-violet-700 ring-violet-600/10',
+  success: 'bg-brand-50 text-brand-700 ring-brand-600/10',
   warning: 'bg-amber-50 text-amber-700 ring-amber-600/10',
   danger: 'bg-rose-50 text-rose-700 ring-rose-600/10',
   info: 'bg-sky-50 text-sky-700 ring-sky-600/10',
   neutral: 'bg-slate-100 text-slate-600 ring-slate-500/10',
   brand: 'bg-brand-50 text-brand-700 ring-brand-600/10',
-  violet: 'bg-violet-50 text-violet-700 ring-violet-600/10',
+  violet: 'bg-brand-50 text-brand-700 ring-brand-600/10',
 };
 
 export function Badge({ tone = 'neutral', children, dot = false, className }) {
@@ -170,14 +170,14 @@ export function Avatar({ firstName, lastName, src, size = 'md', className }) {
       <img
         src={src}
         alt={`${firstName || ''} ${lastName || ''}`.trim() || 'Avatar'}
-        className={cn('shrink-0 rounded-full object-cover ring-2 ring-white', sizeClass, className)}
+        className={cn('shrink-0 rounded-full object-cover ring-2 ring-brand-100', sizeClass, className)}
       />
     );
   }
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-full bg-brand-100 font-bold text-brand-800 ring-2 ring-white',
+        'inline-flex shrink-0 items-center justify-center rounded-full bg-brand-100 font-bold text-brand-800 ring-2 ring-brand-100',
         sizeClass,
         className
       )}
@@ -197,11 +197,12 @@ export function PageHeader({ eyebrow, title, description, actions, className }) 
     >
       <div>
         {eyebrow ? (
-          <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-700">
+          <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-700">
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-400" />
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
+        <h1 className="font-display text-[26px] font-bold leading-tight tracking-tight text-brand-950 sm:text-[31px]">
           {title}
         </h1>
         {description ? (
@@ -264,7 +265,7 @@ export function Modal({
       >
         <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">{title}</h2>
+            <h2 className="font-display text-xl font-bold text-brand-950">{title}</h2>
             {description ? (
               <p className="mt-0.5 text-sm leading-5 text-slate-500">{description}</p>
             ) : null}
@@ -335,15 +336,15 @@ export function StatCard({ label, value, hint, icon: Icon, tone = 'brand', class
     brand: 'bg-brand-50 text-brand-700',
     amber: 'bg-amber-50 text-amber-700',
     sky: 'bg-sky-50 text-sky-700',
-    violet: 'bg-violet-50 text-violet-700',
+    violet: 'bg-brand-50 text-brand-700',
     rose: 'bg-rose-50 text-rose-700',
   };
   return (
     <Card className={cn('p-5', className)}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[13px] font-semibold text-slate-500">{label}</p>
-          <p className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">{value}</p>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-slate-500">{label}</p>
+          <p className="mt-2 font-display text-[28px] font-bold tracking-tight text-brand-950">{value}</p>
           {hint ? <p className="mt-1 text-xs text-slate-500">{hint}</p> : null}
         </div>
         {Icon ? (
@@ -364,7 +365,7 @@ export function EmptyState({ icon: Icon, title, description, action, className }
           <Icon className="h-7 w-7" />
         </span>
       ) : null}
-      <h3 className="text-base font-bold text-slate-800">{title}</h3>
+      <h3 className="font-display text-lg font-bold text-brand-950">{title}</h3>
       {description ? (
         <p className="mt-1 max-w-sm text-sm leading-6 text-slate-500">{description}</p>
       ) : null}

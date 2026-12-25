@@ -4,6 +4,10 @@ import { useRoute } from '@react-navigation/native';
 import { api, getErrorMessage } from '../../lib/api';
 import { ReportCardView } from '../../components/ReportCard';
 import { ReportActions } from '../../components/ReportActions';
+import { createThemedStyles } from '../../theme';
+
+import { useTheme } from '../../context/ThemeContext';
+
 import {
   Card,
   ErrorState,
@@ -13,6 +17,7 @@ import {
 } from '../../components/UI';
 
 export default function ReportCardScreen() {
+  useTheme();
   const route = useRoute();
   const { studentId, studentName, termId } = route.params || {};
 
@@ -47,6 +52,6 @@ export default function ReportCardScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   card: { padding: 16 },
-});
+}));

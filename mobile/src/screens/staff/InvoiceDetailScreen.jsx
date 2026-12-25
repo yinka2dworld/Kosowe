@@ -36,7 +36,9 @@ import {
   money,
   statusLabel,
 } from '../../lib/format';
-import { colors, fonts, radius } from '../../theme';
+import { colors, fonts, radius, createThemedStyles } from '../../theme';
+
+import { useTheme } from '../../context/ThemeContext';
 
 const invoiceTones = {
   paid: 'success',
@@ -160,6 +162,7 @@ function PaymentSheet({ visible, onClose, invoice, onDone }) {
 }
 
 export default function InvoiceDetailScreen() {
+  useTheme();
   const route = useRoute();
   const navigation = useNavigation();
   const { run, pending } = useAction();
@@ -450,7 +453,7 @@ export default function InvoiceDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   flex: { flex: 1 },
   hero: { padding: 0, overflow: 'hidden' },
   heroTop: {
@@ -458,10 +461,10 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 10,
     padding: 15,
-    backgroundColor: colors.brand950,
+    backgroundColor: colors.chalk,
   },
   heroTitle: {
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.display, fontWeight: '700',
     fontSize: 16,
     color: colors.white,
     letterSpacing: -0.2,
@@ -473,7 +476,7 @@ const styles = StyleSheet.create({
     color: 'rgba(216,239,226,0.6)',
   },
   heroAmount: {
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.display, fontWeight: '700',
     fontSize: 20,
     letterSpacing: -0.5,
     color: colors.white,
@@ -521,7 +524,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     color: colors.muted,
   },
-  totalValue: { fontFamily: fonts.extrabold, fontSize: 17, color: colors.text },
+  totalValue: { fontFamily: fonts.display, fontWeight: '700', fontSize: 17, color: colors.text },
   paymentRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -582,4 +585,4 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     color: colors.muted,
   },
-});
+}));

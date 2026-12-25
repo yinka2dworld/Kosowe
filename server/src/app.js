@@ -77,6 +77,7 @@ app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
     service: 'kosowe-api',
+    company: 'RainIO Technologies Limited',
     environment: env.nodeEnv,
     timestamp: new Date().toISOString(),
   });
@@ -85,6 +86,7 @@ app.get('/api/health', (_req, res) => {
 app.get('/', (_req, res) => {
   res.json({
     name: 'Kosowe API',
+    company: 'RainIO Technologies Limited',
     version: '1.0.0',
     docs: 'See README.md for the API overview.',
     health: '/api/health',
@@ -95,6 +97,7 @@ app.use('/api', (req, res, next) => {
   if (isDatabaseReady()) return next();
   return res.status(503).json({
     message: 'Kosowe is starting up. Please retry in a few seconds.',
+    company: 'RainIO Technologies Limited',
     code: 'DATABASE_UNAVAILABLE',
   });
 });

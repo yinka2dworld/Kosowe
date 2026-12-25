@@ -14,7 +14,10 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(stored);
   const [loading, setLoading] = useState(Boolean(stored?.accessToken));
   const [google, setGoogle] = useState({ enabled: false, clientId: '' });
-  const [trialDays, setTrialDays] = useState(365);
+  const [trial, setTrial] = useState({ days: 270, terms: 3, sessions: 1 });
+  const trialDays = trial.days;
+  const trialTerms = trial.terms;
+  const trialSessions = trial.sessions;
 
   const applyMe = useCallback(async () => {
     const { data } = await api.get('/auth/me');
@@ -68,7 +71,16 @@ export function AuthProvider({ children }) {
           enabled: Boolean(data?.google?.enabled),
           clientId: data?.google?.clientId || '',
         });
-        if (Number(data?.trialDays) > 0) setTrialDays(Number(data.trialDays));
+        const days = Number(data?.trialDays);
+        if (days > 0) {
+          const terms = Number(data?.trialTerms);
+          const sessions = Number(data?.trialSessions);
+          setTrial({
+            days,
+            terms: terms > 0 ? terms : Math.max(1, Math.round(days / 90)),
+            sessions: sessions > 0 ? sessions : 1,
+          });
+        }
       })
       .catch(() => {
         // Password auth still works if the capabilities endpoint is unreachable.
@@ -171,6 +183,9 @@ export function AuthProvider({ children }) {
       isTeacher: session.user?.role === 'teacher',
       google,
       trialDays,
+      trialTerms,
+      trialSessions,
+      trialSummary: `${trialSessions} session${trialSessions === 1 ? '' : 's'} (${trialTerms} term${trialTerms === 1 ? '' : 's'}, ${trialDays} days)`,
       login,
       register,
       loginWithGoogle,
@@ -179,7 +194,22 @@ export function AuthProvider({ children }) {
       refreshMe: applyMe,
       setSchool,
     }),
-    [session, loading, google, trialDays, login, register, loginWithGoogle, registerWithGoogle, logout, applyMe, setSchool]
+    [
+      session,
+      loading,
+      google,
+      trial,
+      trialDays,
+      trialTerms,
+      trialSessions,
+      login,
+      register,
+      loginWithGoogle,
+      registerWithGoogle,
+      logout,
+      applyMe,
+      setSchool,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

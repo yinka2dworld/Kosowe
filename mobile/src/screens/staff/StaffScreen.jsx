@@ -20,9 +20,12 @@ import {
   StackHeader,
 } from '../../components/UI';
 import { formatDate, fullName, statusLabel } from '../../lib/format';
-import { colors, fonts } from '../../theme';
+import { colors, fonts, createThemedStyles } from '../../theme';
+
+import { useTheme } from '../../context/ThemeContext';
 
 export default function StaffScreen() {
+  useTheme();
   const navigation = useNavigation();
   const { run } = useAction();
   const { show } = useToast();
@@ -185,7 +188,7 @@ export default function StaffScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   root: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1 },
   filterRow: {
@@ -217,4 +220,4 @@ const styles = StyleSheet.create({
   memberActions: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   actionLink: { fontFamily: fonts.bold, fontSize: 10.5, color: colors.brand700 },
   emptyAction: { fontFamily: fonts.bold, fontSize: 12, color: colors.brand700 },
-});
+}));

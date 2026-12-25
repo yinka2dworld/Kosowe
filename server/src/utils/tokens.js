@@ -63,8 +63,15 @@ export async function rotateRefreshToken(rawToken, req) {
     throw new ApiError(401, 'Your session has expired. Please sign in again.');
   }
 
-  existing.revokedAt = new Date();
-  await existing.save();
+  // Revoke atomically so two concurrent refreshes cannot both succeed.
+  const revoked = await RefreshToken.findOneAndUpdate(
+    { _id: existing._id, revokedAt: null },
+    { $set: { revokedAt: new Date() } },
+    { new: true }
+  );
+  if (!revoked) {
+    throw new ApiError(401, 'This session is no longer valid. Please sign in again.');
+  }
 
   const newToken = await issueRefreshToken(existing.user, req);
   return { userId: existing.user, refreshToken: newToken };

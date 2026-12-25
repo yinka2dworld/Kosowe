@@ -32,7 +32,9 @@ import {
   StackHeader,
 } from '../../components/UI';
 import { gradeFor } from '../../lib/format';
-import { colors, fonts, radius } from '../../theme';
+import { colors, fonts, radius, createThemedStyles } from '../../theme';
+
+import { useTheme } from '../../context/ThemeContext';
 
 const gradeTones = {
   A1: 'success',
@@ -77,6 +79,7 @@ function ScoreField({ label, max, value, onChangeText, invalid }) {
 }
 
 export default function ResultsScreen({ embedded = false }) {
+  useTheme();
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
   const { classes } = useMyClasses();
@@ -615,7 +618,7 @@ export default function ResultsScreen({ embedded = false }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   flex: { flex: 1 },
   selectors: { padding: 14 },
   overview: { marginTop: 12, padding: 14 },
@@ -633,7 +636,7 @@ const styles = StyleSheet.create({
   },
   overviewStat: { flex: 1, alignItems: 'center' },
   overviewDivider: { width: 1, height: 26, backgroundColor: colors.border },
-  overviewValue: { fontFamily: fonts.extrabold, fontSize: 17, letterSpacing: -0.3, color: colors.text },
+  overviewValue: { fontFamily: fonts.display, fontWeight: '700', fontSize: 17, letterSpacing: -0.3, color: colors.text },
   overviewLabel: { marginTop: 1, fontFamily: fonts.semibold, fontSize: 8.5, color: colors.muted },
   publishRow: { flexDirection: 'row', gap: 8, marginTop: 10 },
   list: { gap: 8 },
@@ -642,7 +645,7 @@ const styles = StyleSheet.create({
   studentName: { fontFamily: fonts.bold, fontSize: 12.5, color: colors.text },
   studentMeta: { marginTop: 1, fontFamily: fonts.regular, fontSize: 9, color: colors.muted },
   totalBlock: { alignItems: 'flex-end', gap: 3 },
-  totalValue: { fontFamily: fonts.extrabold, fontSize: 15, color: colors.text },
+  totalValue: { fontFamily: fonts.display, fontWeight: '700', fontSize: 15, color: colors.text },
   totalMax: { fontFamily: fonts.medium, fontSize: 9, color: colors.subtle },
   scoreRow: { flexDirection: 'row', gap: 7, marginTop: 10 },
   scoreField: { flex: 1 },
@@ -681,4 +684,4 @@ const styles = StyleSheet.create({
     color: colors.text,
     paddingVertical: 0,
   },
-});
+}));

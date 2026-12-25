@@ -16,6 +16,13 @@ export async function requireAuth(req, _res, next) {
     if (!user || user.status !== 'active') {
       throw new ApiError(401, 'This account is no longer active.');
     }
+    // Changing a password revokes access tokens issued before the change.
+    const passwordChangedAt = user.passwordChangedAt
+      ? Math.floor(new Date(user.passwordChangedAt).getTime() / 1000)
+      : null;
+    if (passwordChangedAt && payload.iat && payload.iat < passwordChangedAt) {
+      throw new ApiError(401, 'Your password was changed. Please sign in again.');
+    }
     if (!ROLE_VALUES.includes(user.role)) {
       throw new ApiError(403, 'This account role is no longer supported. Contact your school admin.');
     }
@@ -25,7 +32,10 @@ export async function requireAuth(req, _res, next) {
       school = await School.findById(user.school);
       if (!school) throw new ApiError(403, 'School account not found.');
       if (school.status === 'suspended') {
-        throw new ApiError(403, 'This school account has been suspended. Please contact support.');
+        throw new ApiError(
+          403,
+          'This school account has been suspended. Please contact Kosowe support (RainIO Technologies Limited).'
+        );
       }
     }
 

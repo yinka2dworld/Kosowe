@@ -42,6 +42,7 @@ module.exports = ({ config }) => {
     extra: {
       ...config.extra,
       apiUrl,
+      company: 'RainIO Technologies Limited',
     },
   };
 };

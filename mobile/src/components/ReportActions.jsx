@@ -5,13 +5,15 @@ import * as Sharing from 'expo-sharing';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { useTheme } from '../context/ThemeContext';
 import { api } from '../lib/api';
 import { buildClassReportHtml, buildReportHtml } from './ReportCard';
 import { Button } from './UI';
-import { colors } from '../theme';
+import { createThemedStyles } from '../theme';
 
 export function ReportActions({ report, style }) {
   const { school } = useAuth();
+  const { colors: themeColors } = useTheme();
   const { show } = useToast();
   const [busy, setBusy] = useState('');
 
@@ -57,7 +59,7 @@ export function ReportActions({ report, style }) {
         onPress={sharePdf}
         loading={busy === 'share'}
         disabled={Boolean(busy)}
-        icon={<Ionicons name="share-outline" size={17} color={colors.text} />}
+        icon={<Ionicons name="share-outline" size={17} color={themeColors.text} />}
         style={styles.action}
       >
         Share PDF
@@ -66,7 +68,7 @@ export function ReportActions({ report, style }) {
         onPress={printReport}
         loading={busy === 'print'}
         disabled={Boolean(busy)}
-        icon={<Ionicons name="print-outline" size={17} color={colors.white} />}
+        icon={<Ionicons name="print-outline" size={17} color={themeColors.white} />}
         style={styles.action}
       >
         Print
@@ -77,6 +79,7 @@ export function ReportActions({ report, style }) {
 
 export function ClassReportActions({ classId, termId, disabled = false, style }) {
   const { school } = useAuth();
+  const { colors: themeColors } = useTheme();
   const { show } = useToast();
   const [busy, setBusy] = useState('');
 
@@ -125,7 +128,7 @@ export function ClassReportActions({ classId, termId, disabled = false, style })
         onPress={sharePdf}
         loading={busy === 'share'}
         disabled={disabled || Boolean(busy) || !classId || !termId}
-        icon={<Ionicons name="share-outline" size={17} color={colors.text} />}
+        icon={<Ionicons name="share-outline" size={17} color={themeColors.text} />}
         style={styles.action}
       >
         Share class PDF
@@ -134,7 +137,7 @@ export function ClassReportActions({ classId, termId, disabled = false, style })
         onPress={printReports}
         loading={busy === 'print'}
         disabled={disabled || Boolean(busy) || !classId || !termId}
-        icon={<Ionicons name="print-outline" size={17} color={colors.white} />}
+        icon={<Ionicons name="print-outline" size={17} color={themeColors.white} />}
         style={styles.action}
       >
         Print class reports
@@ -143,7 +146,7 @@ export function ClassReportActions({ classId, termId, disabled = false, style })
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   row: { flexDirection: 'row', gap: 9, marginTop: 14 },
   action: { flex: 1 },
-});
+}));

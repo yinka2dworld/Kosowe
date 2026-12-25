@@ -29,7 +29,9 @@ import {
   statusLabel,
   termLabel,
 } from '../../lib/format';
-import { colors, fonts, radius } from '../../theme';
+import { colors, fonts, radius, createThemedStyles } from '../../theme';
+
+import { useTheme } from '../../context/ThemeContext';
 
 const statusTones = {
   active: 'success',
@@ -60,6 +62,7 @@ const tabs = [
 ];
 
 export default function StudentProfileScreen() {
+  useTheme();
   const route = useRoute();
   const navigation = useNavigation();
   const { user } = useAuth();
@@ -455,7 +458,7 @@ export default function StudentProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   flex: { flex: 1 },
   hero: { overflow: 'hidden' },
   heroInner: {
@@ -463,10 +466,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 13,
     padding: 16,
-    backgroundColor: colors.brand950,
+    backgroundColor: colors.chalk,
   },
   name: {
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.display, fontWeight: '700',
     fontSize: 17,
     letterSpacing: -0.3,
     color: colors.white,
@@ -491,7 +494,7 @@ const styles = StyleSheet.create({
   statsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   statCard: { flex: 1, minWidth: 105, padding: 12 },
   statValue: {
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.display, fontWeight: '700',
     fontSize: 18,
     letterSpacing: -0.4,
     color: colors.text,
@@ -499,11 +502,11 @@ const styles = StyleSheet.create({
   statLabel: { marginTop: 2, fontFamily: fonts.bold, fontSize: 10, color: colors.muted },
   statHint: { marginTop: 3, fontFamily: fonts.regular, fontSize: 8.5, color: colors.subtle },
   miniStat: { flex: 1, minWidth: 70, padding: 10, alignItems: 'center' },
-  miniValue: { fontFamily: fonts.extrabold, fontSize: 17, color: colors.text },
+  miniValue: { fontFamily: fonts.display, fontWeight: '700', fontSize: 17, color: colors.text },
   miniLabel: { marginTop: 1, fontFamily: fonts.semibold, fontSize: 8.5, color: colors.muted },
   rateRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   rateValue: {
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.display, fontWeight: '700',
     fontSize: 28,
     letterSpacing: -0.8,
     color: colors.text,
@@ -534,7 +537,7 @@ const styles = StyleSheet.create({
     lineHeight: 14,
   },
   scoreBlock: { alignItems: 'flex-end', gap: 3 },
-  score: { fontFamily: fonts.extrabold, fontSize: 15, color: colors.text },
+  score: { fontFamily: fonts.display, fontWeight: '700', fontSize: 15, color: colors.text },
   stack: { gap: 8 },
   invoiceCard: { padding: 0, borderRadius: radius.md },
-});
+}));

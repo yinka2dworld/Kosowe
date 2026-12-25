@@ -13,7 +13,7 @@ export default function NotFound() {
     : '/login';
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-brand-950 text-white">
+    <div className="chalk-panel relative flex min-h-screen flex-col overflow-hidden text-white">
       <div className="pointer-events-none absolute inset-0 auth-pattern opacity-40" />
       <div className="pointer-events-none absolute inset-0 auth-glow opacity-60" />
       <div className="pointer-events-none absolute -bottom-32 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-brand-500/20 blur-3xl" />
@@ -31,7 +31,7 @@ export default function NotFound() {
         <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.2em] text-brand-200/60">
           Error 404
         </p>
-        <h1 className="mt-2 text-[42px] font-extrabold leading-tight tracking-tight sm:text-5xl">
+        <h1 className="mt-2 font-display text-[42px] font-bold leading-tight tracking-tight sm:text-5xl">
           This page has gone missing.
         </h1>
         <p className="mt-3 max-w-md text-[13px] leading-6 text-brand-100/60">
@@ -64,8 +64,8 @@ export default function NotFound() {
         </div>
       </main>
 
-      <footer className="relative z-10 px-6 py-6 text-center text-[10.5px] text-brand-100/35">
-        © {new Date().getFullYear()} Kosowe · The operating system for modern Nigerian schools
+      <footer className="relative z-10 px-6 py-6 text-center text-[10.5px] text-brand-100/40">
+        © {new Date().getFullYear()} Kosowe · A product of RainIO Technologies Limited
       </footer>
     </div>
   );

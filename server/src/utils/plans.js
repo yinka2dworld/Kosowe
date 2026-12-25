@@ -1,10 +1,14 @@
-/** Every new school gets the same fixed free trial. */
-export const TRIAL_DAYS = 365;
+/** A school session is made up of three terms. */
+export const TERMS_PER_SESSION = 3;
 
+/** Every new school gets one full academic session (3 terms) free. */
+export const TRIAL_SESSIONS = 1;
+export const TRIAL_TERMS = TERMS_PER_SESSION;
 export const PLAN_PERIOD_DAYS = {
   termly: 90,
   yearly: 365,
 };
+export const TRIAL_DAYS = TRIAL_SESSIONS * TRIAL_TERMS * PLAN_PERIOD_DAYS.termly;
 
 export const PLANS = {
   growth: {

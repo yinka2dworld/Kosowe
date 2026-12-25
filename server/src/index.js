@@ -14,7 +14,9 @@ async function start() {
       resolve();
     });
   });
-  console.log(`[api] Kosowe listening on http://localhost:${env.port} (${env.nodeEnv})`);
+  console.log(
+    `[api] Kosowe by RainIO Technologies Limited listening on http://localhost:${env.port} (${env.nodeEnv})`
+  );
 
   await connectDB();
   console.log('[api] Kosowe is ready to accept API requests');

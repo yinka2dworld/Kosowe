@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PLANS, PLAN_PERIOD_DAYS, TRIAL_DAYS } from './plans.js';
+import { PLANS, PLAN_PERIOD_DAYS, TRIAL_DAYS, TRIAL_SESSIONS, TRIAL_TERMS } from './plans.js';
 
-test('the free trial is fixed at 365 days', () => {
-  assert.equal(TRIAL_DAYS, 365);
+test('the free trial is one full session of three terms (270 days)', () => {
+  assert.equal(TRIAL_SESSIONS, 1);
+  assert.equal(TRIAL_TERMS, 3);
+  assert.equal(TRIAL_DAYS, 270);
 });
 
 test('termly and yearly access periods stay fixed', () => {

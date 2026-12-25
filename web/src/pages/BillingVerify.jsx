@@ -79,7 +79,7 @@ export default function BillingVerify() {
             <span className="grid h-16 w-16 place-items-center rounded-full bg-brand-50">
               <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
             </span>
-            <h2 className="mt-5 text-lg font-extrabold text-slate-900">Verifying payment…</h2>
+            <h2 className="mt-5 font-display text-xl font-bold text-brand-950">Verifying payment…</h2>
             <p className="mt-1.5 max-w-sm text-[13px] leading-6 text-slate-500">
               This usually takes a few seconds. Please keep this page open while we confirm the
               transaction with Paystack.
@@ -94,10 +94,10 @@ export default function BillingVerify() {
 
         {state.status === 'success' ? (
           <div className="flex flex-col items-center px-6 py-12 text-center">
-            <span className="grid h-16 w-16 place-items-center rounded-full bg-violet-50 text-violet-600">
+            <span className="grid h-16 w-16 place-items-center rounded-full bg-brand-50 text-brand-600">
               <CheckCircle2 className="h-8 w-8" />
             </span>
-            <h2 className="mt-5 text-xl font-extrabold tracking-tight text-slate-900">
+            <h2 className="mt-5 font-display text-2xl font-bold tracking-tight text-brand-950">
               Subscription activated
             </h2>
             <p className="mt-1.5 max-w-sm text-[13px] leading-6 text-slate-500">
@@ -169,7 +169,7 @@ export default function BillingVerify() {
             <span className="grid h-16 w-16 place-items-center rounded-full bg-rose-50 text-rose-600">
               <AlertTriangle className="h-8 w-8" />
             </span>
-            <h2 className="mt-5 text-xl font-extrabold tracking-tight text-slate-900">
+            <h2 className="mt-5 font-display text-2xl font-bold tracking-tight text-brand-950">
               We could not confirm this payment
             </h2>
             <p className="mt-1.5 max-w-sm text-[13px] leading-6 text-slate-500">{state.message}</p>
@@ -189,8 +189,8 @@ export default function BillingVerify() {
               </Link>
             </div>
             <p className="mt-5 text-[11px] leading-5 text-slate-400">
-              If you were charged and this persists, contact Kosowe support with the payment
-              reference above.
+              If you were charged and this persists, contact RainIO Technologies Limited support
+              with the payment reference above.
             </p>
           </div>
         ) : null}
@@ -200,7 +200,9 @@ export default function BillingVerify() {
             <span className="grid h-16 w-16 place-items-center rounded-full bg-amber-50 text-amber-600">
               <AlertTriangle className="h-8 w-8" />
             </span>
-            <h2 className="mt-5 text-lg font-extrabold text-slate-900">No payment reference found</h2>
+            <h2 className="mt-5 font-display text-xl font-bold text-brand-950">
+              No payment reference found
+            </h2>
             <p className="mt-1.5 max-w-sm text-[13px] leading-6 text-slate-500">
               This page is used after returning from Paystack. Start a checkout from the billing page
               and you will be brought back here automatically.

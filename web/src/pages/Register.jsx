@@ -9,7 +9,7 @@ import { Button, Field, Input } from '../components/ui.jsx';
 import { getErrorMessage } from '../lib/api.js';
 
 export default function Register() {
-  const { register, registerWithGoogle, google, trialDays } = useAuth();
+  const { register, registerWithGoogle, google, trialDays, trialTerms, trialSessions } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({
     schoolName: '',
@@ -25,7 +25,9 @@ export default function Register() {
   const [error, setError] = useState('');
 
   const trialBenefits = [
-    `All modules unlocked for ${trialDays} days`,
+    `All modules unlocked for ${trialSessions} full session${
+      trialSessions === 1 ? '' : 's'
+    } (${trialTerms} term${trialTerms === 1 ? '' : 's'}, ${trialDays} days)`,
     'No card required to start',
     'Keep your data when you subscribe',
   ];
@@ -52,7 +54,9 @@ export default function Register() {
         firstName: form.firstName.trim() || undefined,
         lastName: form.lastName.trim() || undefined,
       });
-      toast.success(`Your school is ready. Welcome to your ${trialDays}-day free trial!`);
+      toast.success(
+        `Welcome to Kosowe by RainIO Technologies Limited! Your ${trialSessions}-session (${trialTerms}-term) free trial has started.`
+      );
       navigate('/dashboard', { replace: true });
     } catch (requestError) {
       setError(getErrorMessage(requestError));
@@ -71,7 +75,9 @@ export default function Register() {
     setSubmitting(true);
     try {
       await register({ ...form, email: form.email.trim() });
-      toast.success(`Your school is ready. Welcome to your ${trialDays}-day free trial!`);
+      toast.success(
+        `Welcome to Kosowe by RainIO Technologies Limited! Your ${trialSessions}-session (${trialTerms}-term) free trial has started.`
+      );
       navigate('/dashboard', { replace: true });
     } catch (requestError) {
       setError(getErrorMessage(requestError));
@@ -82,8 +88,12 @@ export default function Register() {
 
   return (
     <AuthShell>
-      <div className="mb-7">
-        <h2 className="text-[30px] font-extrabold tracking-tight text-slate-900">
+      <div className="mb-6">
+        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-700">
+          <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-400" />
+          Free trial · no card required
+        </p>
+        <h2 className="mt-2 font-display text-[33px] font-bold leading-tight tracking-tight text-brand-950">
           Set up your school account
         </h2>
         <p className="mt-2 text-sm leading-6 text-slate-500">
@@ -91,10 +101,10 @@ export default function Register() {
         </p>
       </div>
 
-      <div className="mb-6 grid gap-1.5">
+      <div className="mb-6 grid gap-1.5 rounded-2xl border border-brand-100 bg-brand-50/60 px-4 py-3">
         {trialBenefits.map((benefit) => (
-          <div key={benefit} className="flex items-center gap-2 text-[12px] text-slate-600">
-            <span className="grid h-4 w-4 place-items-center rounded-full bg-brand-100 text-brand-700">
+          <div key={benefit} className="flex items-start gap-2 text-[12px] leading-5 text-slate-600">
+            <span className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-700">
               <Check className="h-2.5 w-2.5" strokeWidth={3} />
             </span>
             {benefit}
@@ -231,8 +241,9 @@ export default function Register() {
             className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-200"
           />
           <span>
-            I agree to Kosowe’s terms of service and privacy policy, and I confirm I am authorised
-            to create an account for this school.
+            I agree to Kosowe’s terms of service and privacy policy (Kosowe is a product of RainIO
+            Technologies Limited), and I confirm I am authorised to create an account for this
+            school.
           </span>
         </label>
 

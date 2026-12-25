@@ -1,7 +1,7 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from '../context/AuthContext';
-import { colors } from '../theme';
+import { useTheme } from '../context/ThemeContext';
 import { AppTabBar } from './TabBar';
 import { BootScreen } from '../components/BootScreen';
 
@@ -52,16 +52,19 @@ function ResultsTabScreen() {
   return <ResultsScreen embedded />;
 }
 
-const tabScreenOptions = {
-  headerShown: false,
-  tabBarHideOnKeyboard: true,
-  sceneStyle: { backgroundColor: colors.bg },
-  animation: 'shift',
-};
+function tabScreenOptions(themeColors) {
+  return {
+    headerShown: false,
+    tabBarHideOnKeyboard: true,
+    sceneStyle: { backgroundColor: themeColors.bg },
+    animation: 'shift',
+  };
+}
 
 function AdminTabs() {
+  const { colors } = useTheme();
   return (
-    <Tab.Navigator screenOptions={tabScreenOptions} tabBar={(props) => <AppTabBar {...props} />}>
+    <Tab.Navigator screenOptions={tabScreenOptions(colors)} tabBar={(props) => <AppTabBar {...props} />}>
       <Tab.Screen name="HomeTab" component={DashboardScreen} options={{ title: 'Home' }} />
       <Tab.Screen name="StudentsTab" component={StudentsTabScreen} options={{ title: 'Students' }} />
       <Tab.Screen name="AcademicsTab" component={AcademicsTabScreen} options={{ title: 'Academics' }} />
@@ -72,8 +75,9 @@ function AdminTabs() {
 }
 
 function TeacherTabs() {
+  const { colors } = useTheme();
   return (
-    <Tab.Navigator screenOptions={tabScreenOptions} tabBar={(props) => <AppTabBar {...props} />}>
+    <Tab.Navigator screenOptions={tabScreenOptions(colors)} tabBar={(props) => <AppTabBar {...props} />}>
       <Tab.Screen name="HomeTab" component={DashboardScreen} options={{ title: 'Home' }} />
       <Tab.Screen name="StudentsTab" component={StudentsTabScreen} options={{ title: 'Students' }} />
       <Tab.Screen name="AttendanceTab" component={AttendanceTabScreen} options={{ title: 'Attendance' }} />
@@ -84,8 +88,9 @@ function TeacherTabs() {
 }
 
 function OfficeTabs() {
+  const { colors } = useTheme();
   return (
-    <Tab.Navigator screenOptions={tabScreenOptions} tabBar={(props) => <AppTabBar {...props} />}>
+    <Tab.Navigator screenOptions={tabScreenOptions(colors)} tabBar={(props) => <AppTabBar {...props} />}>
       <Tab.Screen name="FeesTab" component={FeesTabScreen} options={{ title: 'Fees' }} />
       <Tab.Screen name="AnnouncementsTab" component={AnnouncementsScreen} options={{ title: 'News' }} />
       <Tab.Screen name="MoreTab" component={MoreScreen} options={{ title: 'More' }} />
@@ -103,16 +108,17 @@ function RoleTabs() {
   return null;
 }
 
-const stackScreenOptions = {
-  headerShown: false,
-  contentStyle: { backgroundColor: colors.bg },
-  animation: 'slide_from_right',
-};
-
 export default function RootNavigator() {
   const { user, loading } = useAuth();
+  const { colors } = useTheme();
 
   if (loading) return <BootScreen />;
+
+  const stackScreenOptions = {
+    headerShown: false,
+    contentStyle: { backgroundColor: colors.bg },
+    animation: 'slide_from_right',
+  };
 
   if (!user) {
     return (

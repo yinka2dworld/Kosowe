@@ -661,14 +661,14 @@ export default function Academics() {
             <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Classes</p>
             <School className="h-4 w-4 text-brand-600" />
           </div>
-          <p className="mt-1 text-xl font-extrabold text-slate-900">{classes.length}</p>
+          <p className="mt-1 text-xl font-display font-bold text-slate-900">{classes.length}</p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white px-4 py-3.5 card-shadow">
           <div className="flex items-center justify-between">
             <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Subjects</p>
             <BookOpen className="h-4 w-4 text-violet-600" />
           </div>
-          <p className="mt-1 text-xl font-extrabold text-slate-900">{subjects.length}</p>
+          <p className="mt-1 text-xl font-display font-bold text-slate-900">{subjects.length}</p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white px-4 py-3.5 card-shadow">
           <div className="flex items-center justify-between">
@@ -677,7 +677,7 @@ export default function Academics() {
             </p>
             <Users className="h-4 w-4 text-sky-600" />
           </div>
-          <p className="mt-1 text-xl font-extrabold text-slate-900">{formatNumber(totalStudents)}</p>
+          <p className="mt-1 text-xl font-display font-bold text-slate-900">{formatNumber(totalStudents)}</p>
         </div>
       </div>
 
@@ -827,7 +827,7 @@ export default function Academics() {
                 <div key={klass.id} className="rounded-xl border border-slate-200 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3">
-                      <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-xs font-extrabold text-brand-700">
+                      <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-xs font-display font-bold text-brand-700">
                         {klass.name.replace(/[^0-9A-Za-z]/g, '').slice(0, 3).toUpperCase()}
                       </span>
                       <div>

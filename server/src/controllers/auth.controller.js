@@ -33,6 +33,12 @@ import { email, name, password, phone } from '../utils/validation.js';
 
 const SCHOOL_TYPES = ['primary', 'secondary', 'combined', 'nursery'];
 
+const BRAND_COMPANY = 'RainIO Technologies Limited';
+
+function trialWelcomeMessage() {
+  return `Welcome to Kosowe by ${BRAND_COMPANY}! Your ${env.trialSessions}-session (${env.trialTerms}-term) free trial has started.`;
+}
+
 const schoolSetupSchema = z.object({
   schoolName: z.string().trim().min(2, 'Enter the school name.').max(160),
   schoolType: z.enum(SCHOOL_TYPES).default('combined'),
@@ -120,7 +126,10 @@ function assertAccountAllowed(user, school) {
     throw new ApiError(403, 'School account not found.');
   }
   if (school?.status === 'suspended') {
-    throw new ApiError(403, 'This school account has been suspended. Contact Kosowe support.');
+    throw new ApiError(
+      403,
+      `This school account has been suspended. Contact Kosowe support (${BRAND_COMPANY}).`
+    );
   }
 }
 
@@ -286,12 +295,7 @@ function redirectTo(res, returnTo, params) {
 export const registerSchool = asyncHandler(async (req, res) => {
   const data = registerSchema.parse(req.body);
   const { user, school } = await createSchoolWithAdmin(data, { password: data.password });
-  const auth = await completeLogin(
-    user,
-    req,
-    school,
-    `Welcome to Kosowe! Your ${env.trialDays}-day free trial has started.`
-  );
+  const auth = await completeLogin(user, req, school, trialWelcomeMessage());
   res.status(201).json(auth);
 });
 
@@ -409,6 +413,8 @@ export const authConfig = asyncHandler(async (req, res) => {
   res.json({
     password: true,
     trialDays: env.trialDays,
+    trialTerms: env.trialTerms,
+    trialSessions: env.trialSessions,
     google: {
       enabled,
       clientId: enabled ? env.googleClientId : '',
@@ -444,9 +450,7 @@ export const googleAuth = asyncHandler(async (req, res) => {
     user,
     req,
     school,
-    created
-      ? `Welcome to Kosowe! Your ${env.trialDays}-day free trial has started.`
-      : undefined
+    created ? trialWelcomeMessage() : undefined
   );
 
   res.status(created ? 201 : 200).json(auth);

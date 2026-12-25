@@ -63,7 +63,7 @@ function ChartTooltip({ active, payload, label, suffix = '' }) {
   return (
     <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-lg">
       <p className="text-[11px] font-semibold text-slate-500">{label}</p>
-      <p className="mt-0.5 text-sm font-bold text-slate-900">
+      <p className="mt-0.5 font-display text-base font-bold text-brand-950">
         {formatNumber(payload[0].value)}
         {suffix}
       </p>
@@ -79,7 +79,7 @@ function AttendanceTooltip({ active, payload }) {
       <p className="text-[11px] font-semibold text-slate-500">
         {formatDate(row.date, { weekday: 'short', day: 'numeric', month: 'short' })}
       </p>
-      <p className="mt-0.5 text-sm font-bold text-slate-900">
+      <p className="mt-0.5 font-display text-base font-bold text-brand-950">
         {row.marked ? `${row.rate}% present` : 'Not marked'}
       </p>
     </div>
@@ -108,7 +108,7 @@ function AnnouncementsCard({ announcements, compact = false }) {
     <Card className="flex h-full flex-col">
       <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
         <div>
-          <h3 className="text-sm font-bold text-slate-900">Announcements</h3>
+          <h3 className="font-display text-base font-bold text-brand-950">Announcements</h3>
           <p className="mt-0.5 text-[11px] text-slate-500">Latest news from your school</p>
         </div>
         <Link
@@ -199,7 +199,7 @@ function SetupChecklist({ data }) {
           <Badge tone="warning" dot>
             {remaining} step{remaining === 1 ? '' : 's'} to go
           </Badge>
-          <h2 className="mt-3 text-lg font-extrabold tracking-tight text-slate-900">
+          <h2 className="mt-3 font-display text-xl font-bold tracking-tight text-brand-950">
             Finish setting up your school
           </h2>
           <p className="mt-1 max-w-sm text-[13px] leading-6 text-slate-500">
@@ -216,12 +216,12 @@ function SetupChecklist({ data }) {
               className={cn(
                 'flex items-start gap-3 rounded-xl border p-3 text-left transition',
                 step.done
-                  ? 'border-violet-100 bg-violet-50/60'
+                  ? 'border-brand-200 bg-brand-50/60'
                   : 'border-slate-200 bg-white hover:border-brand-200 hover:bg-brand-50/30'
               )}
             >
               {step.done ? (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-violet-600" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
               ) : (
                 <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-brand-100 text-[9px] font-bold text-brand-700">
                   {index + 1}
@@ -231,7 +231,7 @@ function SetupChecklist({ data }) {
                 <span
                   className={cn(
                     'block text-[12px] font-semibold',
-                    step.done ? 'text-violet-800' : 'text-slate-800'
+                    step.done ? 'text-brand-800' : 'text-slate-800'
                   )}
                 >
                   {step.label}
@@ -249,41 +249,41 @@ function SetupChecklist({ data }) {
 }
 
 function TrialBanner({ school }) {
-  const { trialDays } = useAuth();
+  const { trialDays, trialTerms, trialSessions } = useAuth();
   const sub = school?.subscription;
   if (!sub || sub.status !== 'trialing' || !sub.hasAccess) return null;
+  const totalDays = sub.trialDurationDays || trialDays;
+  const totalTerms = sub.trialTerms || trialTerms;
+  const totalSessions = sub.trialSessions || trialSessions;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-brand-900 p-5 text-white sm:p-6">
+    <div className="chalk-panel relative overflow-hidden rounded-2xl p-5 text-white shadow-sm sm:p-6">
       <div className="pointer-events-none absolute inset-0 auth-pattern opacity-40" />
       <div className="pointer-events-none absolute -right-10 -top-24 h-64 w-64 rounded-full bg-brand-500/30 blur-3xl" />
       <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-amber-400/15 px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.14em] text-amber-300">
-              Free trial
+              Free trial · {totalSessions} session{totalSessions === 1 ? '' : 's'} ({totalTerms} terms)
             </span>
             <span className="text-[11px] text-white/50">Full access — no card required</span>
           </div>
-          <h2 className="mt-2.5 text-lg font-bold tracking-tight sm:text-xl">
-            {sub.trialDaysLeft} day{sub.trialDaysLeft === 1 ? '' : 's'} left in your trial
+          <h2 className="mt-2.5 font-display text-xl font-bold tracking-tight sm:text-2xl">
+            {sub.trialDaysLeft} day{sub.trialDaysLeft === 1 ? '' : 's'} left in your free trial
           </h2>
-          <p className="mt-1 text-[12.5px] text-brand-100/65">
-            Choose a plan before {formatDate(sub.trialEndsAt)} to keep everything running without
-            interruption.
+          <p className="mt-1 text-[12.5px] text-brand-100/70">
+            Your {totalSessions}-session ({totalTerms}-term) trial runs until{' '}
+            {formatDate(sub.trialEndsAt)}. Choose a plan before then to keep everything running
+            without interruption.
           </p>
           <div className="mt-4 flex items-center gap-3">
             <ProgressBar
-              value={Math.min(
-                100,
-                (sub.trialDaysLeft / (sub.trialDurationDays || trialDays)) * 100
-              )}
+              value={Math.min(100, (sub.trialDaysLeft / totalDays) * 100)}
               className="h-1.5 w-40 bg-white/10 sm:w-56"
               barClassName="bg-amber-400"
             />
-            <span className="text-[10px] font-semibold text-white/40">
-              {(sub.trialDurationDays || trialDays) - sub.trialDaysLeft} of{' '}
-              {sub.trialDurationDays || trialDays} days used
+            <span className="text-[10px] font-semibold text-white/45">
+              {totalDays - sub.trialDaysLeft} of {totalDays} days used
             </span>
           </div>
         </div>
@@ -310,8 +310,8 @@ function AdminDashboard({ data }) {
 
   const pieData = useMemo(
     () => [
-      { name: 'Collected', value: data.fees?.collected || 0, color: '#594876' },
-      { name: 'Outstanding', value: data.fees?.outstanding || 0, color: '#e7ede7' },
+      { name: 'Collected', value: data.fees?.collected || 0, color: 'var(--color-brand-600)' },
+      { name: 'Outstanding', value: data.fees?.outstanding || 0, color: 'var(--color-slate-200)' },
     ],
     [data.fees]
   );
@@ -378,7 +378,7 @@ function AdminDashboard({ data }) {
         <Card className="xl:col-span-2">
           <div className="flex flex-col gap-2 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Student population</h3>
+              <h3 className="font-display text-base font-bold text-brand-950">Student population</h3>
               <p className="mt-0.5 text-[11px] text-slate-500">Active students by class</p>
             </div>
             <div className="flex items-center gap-3">
@@ -394,12 +394,16 @@ function AdminDashboard({ data }) {
             {data.enrollmentByClass?.some((row) => row.students > 0) ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data.enrollmentByClass} barSize={34}>
-                  <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#eef1ea" />
+                  <CartesianGrid
+                    strokeDasharray="4 4"
+                    vertical={false}
+                    stroke="var(--color-slate-200)"
+                  />
                   <XAxis
                     dataKey="name"
                     tickLine={false}
                     axisLine={false}
-                    tick={{ fontSize: 11, fill: '#718077' }}
+                    tick={{ fontSize: 11, fill: 'var(--color-slate-500)' }}
                     dy={6}
                   />
                   <YAxis
@@ -407,10 +411,17 @@ function AdminDashboard({ data }) {
                     tickLine={false}
                     axisLine={false}
                     allowDecimals={false}
-                    tick={{ fontSize: 11, fill: '#98a49b' }}
+                    tick={{ fontSize: 11, fill: 'var(--color-slate-400)' }}
                   />
-                  <Tooltip content={<ChartTooltip />} cursor={{ fill: '#f7f9f5' }} />
-                  <Bar dataKey="students" fill="#594876" radius={[6, 6, 0, 0]} />
+                  <Tooltip
+                    content={<ChartTooltip />}
+                    cursor={{ fill: 'var(--color-slate-100)' }}
+                  />
+                  <Bar
+                    dataKey="students"
+                    fill="var(--color-brand-600)"
+                    radius={[6, 6, 0, 0]}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
@@ -428,7 +439,7 @@ function AdminDashboard({ data }) {
         <Card>
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Fee collection</h3>
+              <h3 className="font-display text-base font-bold text-brand-950">Fee collection</h3>
               <p className="mt-0.5 text-[11px] text-slate-500">Current term</p>
             </div>
             <button
@@ -461,7 +472,7 @@ function AdminDashboard({ data }) {
                     </PieChart>
                   </ResponsiveContainer>
                   <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                    <p className="text-2xl font-extrabold tracking-tight text-slate-900">
+                    <p className="text-2xl font-display font-bold tracking-tight text-slate-900">
                       {data.fees?.collectionRate || 0}%
                     </p>
                     <p className="text-[10px] font-medium text-slate-400">collected</p>
@@ -484,7 +495,7 @@ function AdminDashboard({ data }) {
               </div>
               <div className="flex items-center justify-between text-[12px]">
                 <span className="flex items-center gap-2 text-slate-500">
-                  <span className="h-2 w-2 rounded-full bg-[#e7ede7]" /> Outstanding
+                  <span className="h-2 w-2 rounded-full bg-slate-200" /> Outstanding
                 </span>
                 <span className="font-bold text-slate-800">
                   {formatCurrency(data.fees?.outstanding)}
@@ -503,7 +514,7 @@ function AdminDashboard({ data }) {
         <Card className="xl:col-span-2">
           <div className="flex flex-col gap-2 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Attendance this week</h3>
+              <h3 className="font-display text-base font-bold text-brand-950">Attendance this week</h3>
               <p className="mt-0.5 text-[11px] text-slate-500">
                 Daily present + late rate across the school
               </p>
@@ -517,16 +528,20 @@ function AdminDashboard({ data }) {
               <AreaChart data={data.attendanceTrend || []}>
                 <defs>
                   <linearGradient id="attendanceFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#8977aa" stopOpacity={0.25} />
-                    <stop offset="100%" stopColor="#8977aa" stopOpacity={0} />
+                    <stop offset="0%" stopColor="var(--color-brand-500)" stopOpacity={0.28} />
+                    <stop offset="100%" stopColor="var(--color-brand-500)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#eef1ea" />
+                <CartesianGrid
+                  strokeDasharray="4 4"
+                  vertical={false}
+                  stroke="var(--color-slate-200)"
+                />
                 <XAxis
                   dataKey="label"
                   tickLine={false}
                   axisLine={false}
-                  tick={{ fontSize: 11, fill: '#718077' }}
+                  tick={{ fontSize: 11, fill: 'var(--color-slate-500)' }}
                   dy={6}
                 />
                 <YAxis
@@ -535,17 +550,22 @@ function AdminDashboard({ data }) {
                   ticks={[0, 25, 50, 75, 100]}
                   tickLine={false}
                   axisLine={false}
-                  tick={{ fontSize: 10, fill: '#98a49b' }}
+                  tick={{ fontSize: 10, fill: 'var(--color-slate-400)' }}
                   tickFormatter={(value) => `${value}%`}
                 />
                 <Tooltip content={<AttendanceTooltip />} />
                 <Area
                   type="monotone"
                   dataKey="rate"
-                  stroke="#594876"
+                  stroke="var(--color-brand-600)"
                   strokeWidth={2.5}
                   fill="url(#attendanceFill)"
-                  dot={{ r: 3, fill: '#594876', strokeWidth: 2, stroke: '#fff' }}
+                  dot={{
+                    r: 3,
+                    fill: 'var(--color-brand-600)',
+                    strokeWidth: 2,
+                    stroke: 'var(--color-paper)',
+                  }}
                   activeDot={{ r: 5 }}
                 />
               </AreaChart>
@@ -608,7 +628,7 @@ function TeacherDashboard({ data }) {
         <Card className="xl:col-span-2">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">My classes</h3>
+              <h3 className="font-display text-base font-bold text-brand-950">My classes</h3>
               <p className="mt-0.5 text-[11px] text-slate-500">
                 Attendance status for {formatDate(new Date())}
               </p>
@@ -628,7 +648,7 @@ function TeacherDashboard({ data }) {
                   className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-sm font-extrabold text-brand-700">
+                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-sm font-display font-bold text-brand-700">
                       {klass.name.replace(/[^0-9A-Za-z]/g, '').slice(0, 3)}
                     </span>
                     <div>
@@ -649,7 +669,7 @@ function TeacherDashboard({ data }) {
                         className="h-1.5"
                         barClassName={
                           klass.attendance?.rate >= 85
-                            ? 'bg-violet-500'
+                            ? 'bg-brand-500'
                             : klass.attendance?.marked
                               ? 'bg-amber-500'
                               : 'bg-slate-200'

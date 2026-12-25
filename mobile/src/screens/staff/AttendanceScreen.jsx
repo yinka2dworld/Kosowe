@@ -30,23 +30,26 @@ import {
   StackHeader,
 } from '../../components/UI';
 import { addDays, formatDate, isoDate, longDate, plural } from '../../lib/format';
-import { colors, fonts, radius } from '../../theme';
+import { colors, fonts, radius, createThemedStyles } from '../../theme';
+
+import { useTheme } from '../../context/ThemeContext';
 
 const STATUS_META = [
-  { value: 'present', label: 'Present', short: 'P', tone: 'success', color: colors.success },
-  { value: 'absent', label: 'Absent', short: 'A', tone: 'danger', color: colors.danger },
-  { value: 'late', label: 'Late', short: 'L', tone: 'warning', color: colors.warning },
-  { value: 'excused', label: 'Excused', short: 'E', tone: 'info', color: colors.info },
+  { value: 'present', label: 'Present', short: 'P', tone: 'success' },
+  { value: 'absent', label: 'Absent', short: 'A', tone: 'danger' },
+  { value: 'late', label: 'Late', short: 'L', tone: 'warning' },
+  { value: 'excused', label: 'Excused', short: 'E', tone: 'info' },
 ];
 
-const statusColors = {
-  present: colors.success,
-  absent: colors.danger,
-  late: colors.warning,
-  excused: colors.info,
-};
-
 export default function AttendanceScreen({ embedded = false }) {
+  const { colors: themeColors, isDark } = useTheme();
+  const statusColors = {
+    present: themeColors.success,
+    absent: themeColors.danger,
+    late: themeColors.warning,
+    excused: themeColors.info,
+  };
+  const activeStatusText = isDark ? themeColors.chalk : themeColors.white;
   const route = useRoute();
   const queryClient = useQueryClient();
   const { classes, isLoading: classesLoading } = useMyClasses();
@@ -354,6 +357,7 @@ export default function AttendanceScreen({ embedded = false }) {
                                 style={[
                                   styles.statusText,
                                   active && styles.statusTextActive,
+                                  active && { color: activeStatusText },
                                 ]}
                               >
                                 {option.label}
@@ -428,7 +432,7 @@ export default function AttendanceScreen({ embedded = false }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   flex: { flex: 1 },
   pressed: { opacity: 0.82 },
   controls: { padding: 14 },
@@ -464,7 +468,7 @@ const styles = StyleSheet.create({
   },
   dateValue: {
     marginTop: 1,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.display, fontWeight: '700',
     fontSize: 14,
     letterSpacing: -0.2,
     color: colors.text,
@@ -477,7 +481,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     alignItems: 'center',
   },
-  summaryValue: { fontFamily: fonts.extrabold, fontSize: 20, letterSpacing: -0.4 },
+  summaryValue: { fontFamily: fonts.display, fontWeight: '700', fontSize: 20, letterSpacing: -0.4 },
   summaryLabel: { marginTop: 1, fontFamily: fonts.semibold, fontSize: 8.5, color: colors.muted },
   progressCard: { marginTop: 9, padding: 13 },
   progressHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -525,4 +529,4 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
   remarkLabel: { fontFamily: fonts.bold, color: colors.text },
-});
+}));

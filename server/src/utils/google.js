@@ -81,18 +81,29 @@ export async function exchangeGoogleCode({ code, redirectUri, codeVerifier, nonc
   if (!nonce) {
     throw new ApiError(400, 'Google sign-in security check is missing. Please try again.');
   }
-  const response = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      code,
-      client_id: env.googleClientId,
-      client_secret: env.googleClientSecret,
-      redirect_uri: redirectUri,
-      grant_type: 'authorization_code',
-      code_verifier: codeVerifier,
-    }),
-  });
+  let response;
+  try {
+    response = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        code,
+        client_id: env.googleClientId,
+        client_secret: env.googleClientSecret,
+        redirect_uri: redirectUri,
+        grant_type: 'authorization_code',
+        code_verifier: codeVerifier,
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch (error) {
+    throw new ApiError(
+      502,
+      error?.name === 'TimeoutError'
+        ? 'Google sign-in timed out. Please try again.'
+        : 'Could not reach Google to complete sign-in. Please try again.'
+    );
+  }
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.id_token) {

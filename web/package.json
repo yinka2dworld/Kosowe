@@ -1,6 +1,8 @@
 {
   "name": "kosowe-web",
   "version": "1.0.0",
+  "description": "Kosowe school management web app by RainIO Technologies Limited",
+  "author": "RainIO Technologies Limited",
   "private": true,
   "type": "module",
   "scripts": {

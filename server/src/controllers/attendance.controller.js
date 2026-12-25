@@ -3,7 +3,7 @@ import { Attendance, SchoolClass, Student } from '../models/index.js';
 import { ApiError, asyncHandler } from '../utils/api.js';
 import { assertCanManageClass } from '../utils/access.js';
 import { requireCurrentContext } from '../utils/context.js';
-import { startOfDay } from '../utils/dates.js';
+import { formatDateInTimeZone, startOfDay } from '../utils/dates.js';
 import { objectId } from '../utils/validation.js';
 import { studentSummary } from '../utils/presenters.js';
 
@@ -104,7 +104,9 @@ export const saveAttendance = asyncHandler(async (req, res) => {
   const { session, term } = await requireCurrentContext(req.user.school);
   const date = resolveDate(data.date);
 
-  if (date < startOfDay(term.startDate) || date > startOfDay(term.endDate)) {
+  const termStart = startOfDay(term.startDate);
+  const termEnd = startOfDay(term.endDate);
+  if (date < termStart || date > termEnd) {
     throw new ApiError(400, `This date is outside ${term.name}.`);
   }
 
@@ -148,7 +150,7 @@ export const saveAttendance = asyncHandler(async (req, res) => {
   res.json({
     attendance,
     summary: summarise(attendance.records),
-    message: `Attendance saved for ${klass.name} — ${date.toLocaleDateString('en-NG', {
+    message: `Attendance saved for ${klass.name} — ${formatDateInTimeZone(date, {
       day: 'numeric',
       month: 'long',
       year: 'numeric',

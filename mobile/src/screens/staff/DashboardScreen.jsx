@@ -32,51 +32,52 @@ import {
   plural,
   termLabel,
 } from '../../lib/format';
-import { colors, fonts, radius, shadow } from '../../theme';
+import { colors, fonts, radius, shadow, createThemedStyles } from '../../theme';
+
+import { useTheme } from '../../context/ThemeContext';
 
 function TrialBanner({ school }) {
   const navigation = useNavigation();
+  const { trialDays, trialTerms, trialSessions } = useAuth();
   const subscription = school?.subscription;
   if (!subscription || subscription.status !== 'trialing' || !subscription.hasAccess) return null;
 
+  const totalDays = subscription.trialDurationDays || trialDays || 270;
+  const daysLeft = subscription.trialDaysLeft || 0;
+
   return (
-    <LinearGradient colors={[colors.brand900, colors.brand800]} style={styles.trial}>
+    <LinearGradient colors={[colors.chalk, colors.chalkLight]} style={styles.trial}>
       <View style={styles.trialGlow} />
       <View style={styles.trialTop}>
         <View style={styles.trialPill}>
           <Text style={styles.trialPillText}>FREE TRIAL</Text>
         </View>
-        <Text style={styles.trialMeta}>Full access · no card required</Text>
+        <Text style={styles.trialMeta}>
+          {trialSessions}-session ({trialTerms}-term) · no card required
+        </Text>
       </View>
       <Text style={styles.trialTitle}>
-        {subscription.trialDaysLeft} day{subscription.trialDaysLeft === 1 ? '' : 's'} left in your trial
+        {daysLeft} day{daysLeft === 1 ? '' : 's'} left in your free trial
       </Text>
       <Text style={styles.trialText}>
         Choose a plan before {formatDate(subscription.trialEndsAt)} to keep everything running.
       </Text>
       <ProgressBar
-        value={Math.min(
-          100,
-          ((subscription.trialDaysLeft || 0) /
-            (subscription.trialDurationDays || 365)) *
-            100
-        )}
-        color="#f0b429"
+        value={Math.min(100, (daysLeft / totalDays) * 100)}
+        color="#e0a84a"
         trackColor="rgba(255,255,255,0.14)"
         style={{ marginTop: 13 }}
       />
       <View style={styles.trialFooter}>
         <Text style={styles.trialDays}>
-          {(subscription.trialDurationDays || 365) -
-            (subscription.trialDaysLeft || 0)}{' '}
-          of {subscription.trialDurationDays || 365} days used
+          {Math.max(0, totalDays - daysLeft)} of {totalDays} days used
         </Text>
         <Button
           size="sm"
           variant="secondary"
           onPress={() => navigation.navigate('Billing')}
           style={styles.trialButton}
-          textStyle={{ color: colors.brand900 }}
+          textStyle={{ color: colors.chalk }}
         >
           Choose a plan
         </Button>
@@ -244,7 +245,7 @@ function AttendanceWeekCard({ trend = [] }) {
                       ? day.rate >= 85
                         ? colors.brand600
                         : colors.brand300
-                      : '#eeecf1',
+                      : colors.border,
                   },
                 ]}
               />
@@ -292,7 +293,7 @@ function FeesCard({ fees }) {
         </View>
         <View style={styles.collectionRow}>
           <View style={styles.collectionDotRow}>
-            <View style={[styles.dot, { backgroundColor: '#eeecf1' }]} />
+            <View style={[styles.dot, { backgroundColor: colors.borderStrong }]} />
             <Text style={styles.collectionRowLabel}>Outstanding</Text>
           </View>
           <Text style={styles.collectionRowValue}>{compactMoney(fees?.outstanding)}</Text>
@@ -568,6 +569,7 @@ function TeacherDashboard({ data }) {
 }
 
 export default function DashboardScreen() {
+  useTheme();
   const { refreshMe } = useAuth();
   const overview = useQuery({
     queryKey: ['overview'],
@@ -614,7 +616,7 @@ export default function DashboardScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   flex: { flex: 1 },
   stack: { gap: 14, marginTop: 14 },
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 14 },
@@ -679,7 +681,7 @@ const styles = StyleSheet.create({
   setupHeader: { marginBottom: 12 },
   setupTitle: {
     marginTop: 8,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.display, fontWeight: '700',
     fontSize: 16,
     color: colors.text,
     letterSpacing: -0.3,
@@ -702,7 +704,7 @@ const styles = StyleSheet.create({
     padding: 10,
     backgroundColor: colors.card,
   },
-  setupStepDone: { borderColor: '#d3f0e2', backgroundColor: 'rgba(236,253,243,0.7)' },
+  setupStepDone: { borderColor: colors.successBorder, backgroundColor: colors.successSoft },
   setupStepIcon: {
     width: 20,
     height: 20,
@@ -711,10 +713,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   setupStepIconPending: { backgroundColor: colors.brand100 },
-  setupStepIconDone: { backgroundColor: '#ddd6e9' },
+  setupStepIconDone: { backgroundColor: colors.successSoft },
   setupStepNumber: { fontFamily: fonts.bold, fontSize: 9.5, color: colors.brand700 },
   setupStepLabel: { fontFamily: fonts.semibold, fontSize: 11.5, color: colors.text },
-  setupStepLabelDone: { color: '#065f46' },
+  setupStepLabelDone: { color: colors.successText },
   setupStepDescription: {
     marginTop: 1,
     fontFamily: fonts.regular,
@@ -747,10 +749,10 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 9,
     borderRadius: 5,
-    backgroundColor: '#eef3ef',
+    backgroundColor: colors.brand100,
     overflow: 'hidden',
   },
-  barFill: { height: '100%', borderRadius: 5, backgroundColor: colors.brand600 },
+  barFill: { height: '100%', borderRadius: 5, backgroundColor: colors.brand500 },
   barValue: {
     width: 28,
     textAlign: 'right',
@@ -778,7 +780,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   collectionRate: {
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.display, fontWeight: '700',
     fontSize: 30,
     letterSpacing: -1,
     color: colors.text,
@@ -841,11 +843,11 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 13,
-    backgroundColor: colors.brand900,
+    backgroundColor: colors.chalkLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  classAvatarText: { fontFamily: fonts.extrabold, fontSize: 13, color: colors.white },
+  classAvatarText: { fontFamily: fonts.display, fontWeight: '700', fontSize: 13, color: colors.white },
   className: { fontFamily: fonts.bold, fontSize: 13, color: colors.text },
   classMeta: { marginTop: 2, fontFamily: fonts.regular, fontSize: 10, color: colors.muted },
-});
+}));

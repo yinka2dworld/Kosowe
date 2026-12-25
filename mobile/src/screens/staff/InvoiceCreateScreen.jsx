@@ -25,13 +25,16 @@ import {
   StackHeader,
 } from '../../components/UI';
 import { classLabel, fullName, money } from '../../lib/format';
-import { colors, fonts, radius } from '../../theme';
+import { colors, fonts, radius, createThemedStyles } from '../../theme';
+
+import { useTheme } from '../../context/ThemeContext';
 
 function newItem() {
   return { name: '', amount: '' };
 }
 
 export default function InvoiceCreateScreen() {
+  useTheme();
   const navigation = useNavigation();
   const bootstrap = useBootstrap();
   const { run, pending } = useAction();
@@ -322,7 +325,7 @@ export default function InvoiceCreateScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   flex: { flex: 1 },
   pressed: { opacity: 0.8 },
   loading: {
@@ -388,9 +391,9 @@ const styles = StyleSheet.create({
   },
   totalLabel: { fontFamily: fonts.bold, fontSize: 12.5, color: colors.text },
   totalValue: {
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.display, fontWeight: '700',
     fontSize: 19,
     letterSpacing: -0.4,
     color: colors.text,
   },
-});
+}));

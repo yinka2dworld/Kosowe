@@ -18,7 +18,7 @@ import { useToast } from '../../context/ToastContext';
 import { Button, InfoBanner, Input, SelectField } from '../../components/UI';
 import { GoogleAuthButton } from '../../components/GoogleAuthButton';
 import { Logo } from '../../components/Brand';
-import { colors, fonts, radius, shadow } from '../../theme';
+import { colors, fonts, radius, shadow, createThemedStyles } from '../../theme';
 import { useTheme } from '../../context/ThemeContext';
 
 const schoolTypes = [
@@ -30,7 +30,7 @@ const schoolTypes = [
 
 export default function RegisterScreen() {
   const { colors: themeColors } = useTheme();
-  const { register, google } = useAuth();
+  const { register, google, trialDays, trialTerms, trialSessions } = useAuth();
   const navigation = useNavigation();
   const { show } = useToast();
   const [form, setForm] = useState({
@@ -44,6 +44,8 @@ export default function RegisterScreen() {
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const termWord = trialTerms === 1 ? 'term' : 'terms';
+  const welcomeMessage = `Welcome to Kosowe by RainIO Technologies Limited! Your ${trialSessions}-session (${trialTerms}-term) free trial has started.`;
 
   function update(key) {
     return (value) => setForm((previous) => ({ ...previous, [key]: value }));
@@ -67,7 +69,7 @@ export default function RegisterScreen() {
         email: form.email.trim(),
         password: form.password,
       });
-      show(data?.message || 'Your free trial has started. Welcome to Kosowe!', 'success');
+      show(data?.message || welcomeMessage, 'success');
     } catch (requestError) {
       setError(requestError?.message || 'Unable to create your school. Please try again.');
     } finally {
@@ -76,7 +78,10 @@ export default function RegisterScreen() {
   }
 
   return (
-    <LinearGradient colors={[themeColors.brand950, themeColors.brand800, themeColors.brand900]} style={styles.root}>
+    <LinearGradient
+      colors={[themeColors.chalk, themeColors.chalkMid, themeColors.chalkLight]}
+      style={styles.root}
+    >
       <StatusBar style="light" />
       <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
         <KeyboardAvoidingView
@@ -98,12 +103,14 @@ export default function RegisterScreen() {
             <View style={styles.intro}>
               <View style={styles.trialPill}>
                 <Ionicons name="sparkles" size={12} color="#f6c453" />
-                <Text style={styles.trialText}>365-day free trial · no card required</Text>
+                <Text style={styles.trialText}>{trialSessions}-session ({trialTerms}-term) free trial · no card required</Text>
               </View>
               <Text style={styles.title}>Set up your school in minutes.</Text>
               <Text style={styles.subtitle}>
-                Create the admin account for your school. Every module is unlocked — you only pay
-                when you are ready to stay.
+                Create the admin account for your school. Every module is unlocked for your first{' '}
+                {trialSessions === 1 ? 'full session' : `${trialSessions} full sessions`} (
+                {trialTerms} {termWord}, {trialDays} days) — you only pay when you are ready to
+                stay.
               </Text>
             </View>
 
@@ -131,12 +138,7 @@ export default function RegisterScreen() {
                       lastName: form.lastName.trim() || undefined,
                     }}
                     onError={setError}
-                    onSuccess={() =>
-                      show(
-                        `Welcome to Kosowe! Your 365-day free trial has started.`,
-                        'success'
-                      )
-                    }
+                    onSuccess={() => show(welcomeMessage, 'success')}
                   />
                   <Text style={[styles.googleHint, { color: themeColors.muted }]}>
                     Uses your Google name and email. Enter the school name and school phone below
@@ -215,6 +217,7 @@ export default function RegisterScreen() {
               </Button>
               <Text style={styles.terms}>
                 By creating an account you agree to the Kosowe terms of service and privacy policy.
+                Kosowe is a product of RainIO Technologies Limited.
               </Text>
             </View>
 
@@ -223,6 +226,7 @@ export default function RegisterScreen() {
                 Already have an account? <Text style={styles.signInHighlight}>Sign in</Text>
               </Text>
             </Pressable>
+            <Text style={styles.footer}>Built by RainIO Technologies Limited</Text>
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
@@ -230,7 +234,7 @@ export default function RegisterScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   root: { flex: 1 },
   scroll: { padding: 20, paddingBottom: 28 },
   topBar: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 18 },
@@ -260,7 +264,7 @@ const styles = StyleSheet.create({
   trialText: { fontFamily: fonts.semibold, fontSize: 9.5, color: '#f6d38a' },
   title: {
     marginTop: 12,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.display, fontWeight: '700',
     fontSize: 28,
     lineHeight: 34,
     letterSpacing: -0.8,
@@ -276,6 +280,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.card,
     borderRadius: radius.xl,
+    borderWidth: 1,
     padding: 20,
     ...shadow,
   },
@@ -309,6 +314,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   signInLink: { marginTop: 18, alignItems: 'center' },
-  signInText: { fontFamily: fonts.regular, fontSize: 12, color: 'rgba(216,239,226,0.5)' },
+  signInText: { fontFamily: fonts.regular, fontSize: 12, color: 'rgba(216,239,226,0.65)' },
   signInHighlight: { fontFamily: fonts.bold, color: colors.white },
-});
+  footer: {
+    marginTop: 14,
+    textAlign: 'center',
+    fontFamily: fonts.regular,
+    fontSize: 9,
+    color: 'rgba(216,239,226,0.4)',
+  },
+}));

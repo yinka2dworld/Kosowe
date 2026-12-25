@@ -17,12 +17,12 @@ import { useAuth } from '../../context/AuthContext';
 import { Button, InfoBanner, Input } from '../../components/UI';
 import { GoogleAuthButton } from '../../components/GoogleAuthButton';
 import { Logo } from '../../components/Brand';
-import { colors, fonts, radius, shadow } from '../../theme';
+import { colors, fonts, radius, shadow, createThemedStyles } from '../../theme';
 import { useTheme } from '../../context/ThemeContext';
 
 export default function LoginScreen() {
   const { colors: themeColors } = useTheme();
-  const { login, google } = useAuth();
+  const { login, google, trialSessions, trialTerms } = useAuth();
   const navigation = useNavigation();
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
@@ -45,7 +45,10 @@ export default function LoginScreen() {
   }
 
   return (
-    <LinearGradient colors={[themeColors.brand950, themeColors.brand800, themeColors.brand900]} style={styles.root}>
+    <LinearGradient
+      colors={[themeColors.chalk, themeColors.chalkMid, themeColors.chalkLight]}
+      style={styles.root}
+    >
       <StatusBar style="light" />
       <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
         <KeyboardAvoidingView
@@ -122,12 +125,16 @@ export default function LoginScreen() {
               <Pressable onPress={() => navigation.navigate('Register')} style={styles.registerLink}>
                 <Text style={styles.registerText}>
                   New to Kosowe?{' '}
-                  <Text style={styles.registerHighlight}>Start your 365-day free trial</Text>
+                  <Text style={styles.registerHighlight}>
+                    Start your {trialSessions}-session ({trialTerms}-term) free trial
+                  </Text>
                 </Text>
               </Pressable>
             </View>
 
-            <Text style={styles.footer}>Built for Nigerian schools · Secure by design</Text>
+            <Text style={styles.footer}>
+              Kosowe by RainIO Technologies Limited · Built for Nigerian schools
+            </Text>
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
@@ -135,13 +142,13 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   root: { flex: 1 },
   scroll: { flexGrow: 1, justifyContent: 'center', padding: 20, paddingBottom: 28 },
   hero: { marginBottom: 22 },
   heroTitle: {
     marginTop: 20,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.display, fontWeight: '700',
     fontSize: 27,
     lineHeight: 34,
     letterSpacing: -0.8,
@@ -159,6 +166,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.card,
     borderRadius: radius.xl,
+    borderWidth: 1,
     padding: 20,
     ...shadow,
   },
@@ -171,7 +179,7 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     marginTop: 4,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.display, fontWeight: '700',
     fontSize: 23,
     letterSpacing: -0.6,
     color: colors.text,
@@ -189,4 +197,4 @@ const styles = StyleSheet.create({
     fontSize: 9.5,
     color: 'rgba(216,239,226,0.35)',
   },
-});
+}));

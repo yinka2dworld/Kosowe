@@ -1,19 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, fonts, radius, shadow } from '../theme';
+import { useTheme } from './ThemeContext';
+import { colors, fonts, radius, shadow, createThemedStyles } from '../theme';
 
 const ToastContext = createContext(null);
 
-const toastVisuals = {
-  success: { icon: 'checkmark-circle', color: colors.brand600 },
-  error: { icon: 'alert-circle', color: colors.danger },
-  info: { icon: 'information-circle', color: colors.info },
-};
-
 export function ToastProvider({ children }) {
   const insets = useSafeAreaInsets();
+  const { colors: themeColors } = useTheme();
   const [toast, setToast] = useState(null);
   const opacity = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(-14)).current;
@@ -44,6 +40,11 @@ export function ToastProvider({ children }) {
 
   useEffect(() => () => timer.current && clearTimeout(timer.current), []);
 
+  const toastVisuals = {
+    success: { icon: 'checkmark-circle', color: themeColors.brand600 },
+    error: { icon: 'alert-circle', color: themeColors.danger },
+    info: { icon: 'information-circle', color: themeColors.info },
+  };
   const visual = toastVisuals[toast?.type] || toastVisuals.info;
 
   return (
@@ -57,6 +58,7 @@ export function ToastProvider({ children }) {
             { top: insets.top + 8, opacity, transform: [{ translateY }] },
           ]}
         >
+          <View style={[styles.accent, { backgroundColor: visual.color }]} />
           <Ionicons name={visual.icon} size={19} color={visual.color} />
           <Text style={styles.text} numberOfLines={4}>
             {toast.message}
@@ -73,7 +75,7 @@ export function useToast() {
   return context;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   root: { flex: 1 },
   toast: {
     position: 'absolute',
@@ -88,9 +90,18 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     paddingHorizontal: 14,
     paddingVertical: 12,
+    paddingLeft: 18,
+    overflow: 'hidden',
     ...shadow,
     zIndex: 1000,
     elevation: 12,
+  },
+  accent: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 4,
   },
   text: {
     flex: 1,
@@ -99,4 +110,4 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     color: colors.text,
   },
-});
+}));

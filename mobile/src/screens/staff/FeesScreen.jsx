@@ -33,7 +33,9 @@ import {
   money,
   plural,
 } from '../../lib/format';
-import { colors, fonts, radius } from '../../theme';
+import { colors, fonts, radius, createThemedStyles } from '../../theme';
+
+import { useTheme } from '../../context/ThemeContext';
 
 const invoiceTones = {
   paid: 'success',
@@ -43,6 +45,7 @@ const invoiceTones = {
 };
 
 export default function FeesScreen({ embedded = false }) {
+  useTheme();
   const navigation = useNavigation();
   const bootstrap = useBootstrap();
   const [termId, setTermId] = useState('');
@@ -386,7 +389,7 @@ export default function FeesScreen({ embedded = false }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   flex: { flex: 1 },
   filters: { padding: 14 },
   overview: { marginTop: 10, padding: 14 },
@@ -400,7 +403,7 @@ const styles = StyleSheet.create({
   },
   overviewTitle: {
     marginTop: 3,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.display, fontWeight: '700',
     fontSize: 23,
     letterSpacing: -0.6,
     color: colors.text,
@@ -432,7 +435,7 @@ const styles = StyleSheet.create({
   sectionLabel: {
     marginTop: 20,
     marginBottom: 9,
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.display, fontWeight: '700',
     fontSize: 15,
     letterSpacing: -0.2,
     color: colors.text,
@@ -463,7 +466,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   invoiceAmounts: { flex: 1 },
-  invoiceTotal: { fontFamily: fonts.extrabold, fontSize: 14, color: colors.text },
+  invoiceTotal: { fontFamily: fonts.display, fontWeight: '700', fontSize: 14, color: colors.text },
   invoiceBalance: { marginTop: 1, fontFamily: fonts.regular, fontSize: 9, color: colors.muted },
   invoiceDate: { alignItems: 'flex-end' },
   invoiceDateLabel: {
@@ -482,4 +485,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: colors.subtle,
   },
-});
+}));

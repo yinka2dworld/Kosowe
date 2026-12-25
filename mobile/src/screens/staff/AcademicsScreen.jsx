@@ -33,7 +33,9 @@ import {
   ToggleRow,
 } from '../../components/UI';
 import { formatDate, isoDate, plural, statusLabel } from '../../lib/format';
-import { colors, fonts, radius } from '../../theme';
+import { colors, fonts, radius, createThemedStyles } from '../../theme';
+
+import { useTheme } from '../../context/ThemeContext';
 
 const CLASS_LEVELS = [
   'Nursery 1',
@@ -371,6 +373,7 @@ function SubjectSheet({ visible, onClose, subject }) {
 }
 
 export default function AcademicsScreen({ embedded = false }) {
+  useTheme();
   const bootstrap = useBootstrap();
   const { run } = useAction();
   const [tab, setTab] = useState('calendar');
@@ -854,7 +857,7 @@ export default function AcademicsScreen({ embedded = false }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   flex: { flex: 1 },
   row: { flexDirection: 'row', gap: 10 },
   rowField: { flex: 1 },
@@ -866,10 +869,10 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 10,
     padding: 14,
-    backgroundColor: colors.brand950,
+    backgroundColor: colors.chalk,
   },
   sessionName: {
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.display, fontWeight: '700',
     fontSize: 15,
     color: colors.white,
     letterSpacing: -0.2,
@@ -907,11 +910,11 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 13,
-    backgroundColor: colors.brand900,
+    backgroundColor: colors.chalkLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  classMarkText: { fontFamily: fonts.extrabold, fontSize: 12, color: colors.white },
+  classMarkText: { fontFamily: fonts.display, fontWeight: '700', fontSize: 12, color: colors.white },
   className: { fontFamily: fonts.bold, fontSize: 14, color: colors.text },
   classMeta: { marginTop: 2, fontFamily: fonts.regular, fontSize: 10.5, color: colors.muted },
   classInfo: {
@@ -962,4 +965,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
   },
-});
+}));
