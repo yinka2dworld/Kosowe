@@ -1,12 +1,15 @@
+
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
+
 import { AuthProvider } from './src/context/AuthContext';
 import { ToastProvider } from './src/context/ToastContext';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
+
 import { BootScreen } from './src/components/BootScreen';
 import RootNavigator from './src/navigation/RootNavigator';
 import AnnouncementRealtime from './src/components/AnnouncementRealtime';
@@ -32,6 +35,7 @@ const queryClient = new QueryClient({
 
 function ThemedNavigation() {
   const { colors: themeColors, isDark } = useTheme();
+
   const navigationTheme = {
     ...DefaultTheme,
     dark: isDark,
@@ -64,24 +68,24 @@ export default function App() {
     PlusJakartaSans_800ExtraBold: require('@expo-google-fonts/plus-jakarta-sans/800ExtraBold/PlusJakartaSans_800ExtraBold.ttf'),
   });
 
-  if (!fontsLoaded && !fontError) {
-    return (
-      <>
-        <StatusBar style="light" />
-        <BootScreen message="Loading Kosowe…" />
-      </>
-    );
-  }
+  const shouldLoadApp = fontsLoaded || Boolean(fontError);
 
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
-          <AuthProvider>
-            <ToastProvider>
-              <ThemedNavigation />
-            </ToastProvider>
-          </AuthProvider>
+          {shouldLoadApp ? (
+            <AuthProvider>
+              <ToastProvider>
+                <ThemedNavigation />
+              </ToastProvider>
+            </AuthProvider>
+          ) : (
+            <>
+              <StatusBar style="light" />
+              <BootScreen message="Loading Kosowe…" />
+            </>
+          )}
         </ThemeProvider>
       </QueryClientProvider>
     </SafeAreaProvider>

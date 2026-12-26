@@ -1,0 +1,18 @@
+{
+    "sourceFile": "server/.dockerignore",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1798249556888,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1798249556888,
+            "name": "Commit-0",
+            "content": "\r\n# Environment files and secrets\r\n.env\r\n.env.*\r\n!.env.example\r\n\r\n# Dependencies\r\nnode_modules/\r\n**/node_modules/\r\n\r\n# Logs\r\n*.log\r\nnpm-debug.log*\r\nyarn-debug.log*\r\nyarn-error.log*\r\n\r\n# Test coverage\r\ncoverage/\r\n.nyc_output/\r\n\r\n# Git\r\n.git/\r\n.gitignore\r\n\r\n# Build output\r\ndist/\r\nbuild/\r\ncoverage/\r\n\r\n# OS and editor files\r\n.DS_Store\r\nThumbs.db\r\n.vscode/\r\n.idea/\r\n"
+        }
+    ]
+}

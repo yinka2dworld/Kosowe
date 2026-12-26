@@ -1,0 +1,18 @@
+{
+    "sourceFile": "mobile/.gitignore",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1798249371649,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1798249371649,
+            "name": "Commit-0",
+            "content": "\n# Dependencies\nnode_modules/\n**/node_modules/\n\n# Expo\n.expo/\ndist/\nweb-build/\nexpo-env.d.ts\n\n# Native\n.kotlin/\n*.orig.*\n*.jks\n*.p8\n*.p12\n*.key\n*.mobileprovision\n\n# Metro\n.metro-health-check*\n\n# Debug logs\nnpm-debug.*\nyarn-debug.*\nyarn-error.*\n*.log\n\n# macOS / Windows\n.DS_Store\nThumbs.db\n\n# Environment files and secrets\n.env\n.env.*\n!.env.example\n!.env.*.example\n\n# TypeScript\n*.tsbuildinfo\n\n# Generated native folders\n/ios/\n/android/\n\n# Next.js (if applicable)\n.next/\nout/\n\n# Editor / IDE\n.vscode/\n.idea/\n"
+        }
+    ]
+}

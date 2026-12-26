@@ -1,0 +1,18 @@
+{
+    "sourceFile": "server/.gitignore",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1798249709297,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1798249709297,
+            "name": "Commit-0",
+            "content": "\r\n# Dependencies\r\nnode_modules/\r\n\r\n# Environment files and secrets\r\n.env\r\n.env.*\r\n!.env.example\r\n\r\n# Logs\r\n*.log\r\nnpm-debug.log*\r\nyarn-debug.log*\r\nyarn-error.log*\r\n\r\n# Test coverage\r\ncoverage/\r\n.nyc_output/\r\n\r\n# Build output\r\ndist/\r\nbuild/\r\n\r\n# Temporary files\r\n.tmp/\r\ntemp/\r\n.cache/\r\n\r\n# Runtime files\r\npids/\r\n*.pid\r\n*.seed\r\n*.pid.lock\r\n\r\n# OS files\r\n.DS_Store\r\nThumbs.db\r\n\r\n# IDE and editor\r\n.vscode/\r\n.idea/\r\n\r\n# Debugging\r\n*.tsbuildinfo\r\n"
+        }
+    ]
+}

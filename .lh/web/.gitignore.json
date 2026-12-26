@@ -1,0 +1,18 @@
+{
+    "sourceFile": "web/.gitignore",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1798249459682,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1798249459682,
+            "name": "Commit-0",
+            "content": "\r\n# Dependencies\r\nnode_modules/\r\n**/node_modules/\r\n\r\n# Environment files\r\n.env\r\n.env.*\r\n**/.env\r\n**/.env.*\r\n!.env.example\r\n!.env.*.example\r\n!**/.env.example\r\n!**/.env.*.example\r\n\r\n# Build output\r\ndist/\r\n**/dist/\r\nbuild/\r\n**/build/\r\nweb/dist/\r\nmobile/web-build/\r\nmobile/.expo/\r\n.expo/\r\n\r\n# Generated native projects\r\nmobile/android/\r\nmobile/ios/\r\n\r\n# Expo\r\nexpo-env.d.ts\r\n\r\n# Logs\r\n*.log\r\nnpm-debug.log*\r\nyarn-debug.log*\r\nyarn-error.log*\r\n\r\n# Local tooling and OS files\r\n.lh/\r\n.idea/\r\n.vscode/\r\n.DS_Store\r\nThumbs.db\r\nconfig.bat\r\n\r\n# TypeScript\r\n*.tsbuildinfo\r\n"
+        }
+    ]
+}

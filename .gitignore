@@ -1,31 +1,100 @@
+
+# ==========================================
 # Dependencies
+# ==========================================
 node_modules/
 **/node_modules/
 
-# Environment files (keep examples)
-!**/.env.example
+# ==========================================
+# Environment variables and secrets
+# ==========================================
+.env
+.env.*
+!.env.example
+!.env.sample
 
-# Build output
+.dev.vars
+.dev.vars.*
+
+# ==========================================
+# Build outputs
+# ==========================================
 dist/
-**/dist/
-web/dist/
-mobile/web-build/
-mobile/.expo/
+build/
+.next/
+out/
 .expo/
+web-build/
 
-# Generated native projects
-mobile/android/
-mobile/ios/
+# ==========================================
+# Caches
+# ==========================================
+.cache/
+.turbo/
+.vite/
+.parcel-cache/
+.eslintcache/
+*.tsbuildinfo
 
+# ==========================================
 # Logs
+# ==========================================
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
-yarn-error.log*
+pnpm-debug.log*
 
-# Local tooling and OS files
-.lh/
-.idea/
+# ==========================================
+# Coverage and testing
+# ==========================================
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# ==========================================
+# Operating system
+# ==========================================
 .DS_Store
 Thumbs.db
-config.bat
+desktop.ini
+
+# ==========================================
+# IDE and editors
+# ==========================================
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# ==========================================
+# Expo / React Native
+# ==========================================
+.expo/
+.expo-shared/
+android/.gradle/
+android/app/build/
+ios/Pods/
+
+# ==========================================
+# Cloudflare / Wrangler
+# ==========================================
+.wrangler/
+.wrangler/
+
+# ==========================================
+# Temporary files
+# ==========================================
+tmp/
+temp/
+*.tmp
+*.bak
+
+# ==========================================
+# Local databases and uploads
+# ==========================================
+*.sqlite
+*.sqlite3
+*.db

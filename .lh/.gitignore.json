@@ -1,0 +1,18 @@
+{
+    "sourceFile": ".gitignore",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1798250142913,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1798250142913,
+            "name": "Commit-0",
+            "content": "\r\n# ==========================================\r\n# Dependencies\r\n# ==========================================\r\nnode_modules/\r\n**/node_modules/\r\n\r\n# ==========================================\r\n# Environment variables and secrets\r\n# ==========================================\r\n.env\r\n.env.*\r\n!.env.example\r\n!.env.sample\r\n\r\n.dev.vars\r\n.dev.vars.*\r\n\r\n# ==========================================\r\n# Build outputs\r\n# ==========================================\r\ndist/\r\nbuild/\r\n.next/\r\nout/\r\n.expo/\r\nweb-build/\r\n\r\n# ==========================================\r\n# Caches\r\n# ==========================================\r\n.cache/\r\n.turbo/\r\n.vite/\r\n.parcel-cache/\r\n.eslintcache/\r\n*.tsbuildinfo\r\n\r\n# ==========================================\r\n# Logs\r\n# ==========================================\r\nlogs/\r\n*.log\r\nnpm-debug.log*\r\nyarn-debug.log*\r\npnpm-debug.log*\r\n\r\n# ==========================================\r\n# Coverage and testing\r\n# ==========================================\r\ncoverage/\r\n.nyc_output/\r\nplaywright-report/\r\ntest-results/\r\n\r\n# ==========================================\r\n# Operating system\r\n# ==========================================\r\n.DS_Store\r\nThumbs.db\r\ndesktop.ini\r\n\r\n# ==========================================\r\n# IDE and editors\r\n# ==========================================\r\n.vscode/*\r\n!.vscode/extensions.json\r\n.idea/\r\n*.swp\r\n*.swo\r\n\r\n# ==========================================\r\n# Expo / React Native\r\n# ==========================================\r\n.expo/\r\n.expo-shared/\r\nandroid/.gradle/\r\nandroid/app/build/\r\nios/Pods/\r\n\r\n# ==========================================\r\n# Cloudflare / Wrangler\r\n# ==========================================\r\n.wrangler/\r\n.wrangler/\r\n\r\n# ==========================================\r\n# Temporary files\r\n# ==========================================\r\ntmp/\r\ntemp/\r\n*.tmp\r\n*.bak\r\n\r\n# ==========================================\r\n# Local databases and uploads\r\n# ==========================================\r\n*.sqlite\r\n*.sqlite3\r\n*.db\r\n"
+        }
+    ]
+}
